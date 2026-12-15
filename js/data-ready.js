@@ -1,3 +1,6 @@
+/** eventId で引ける索引を作る（配列を毎回探すより大幅に速い） */
+const indexByEventId = (list) => new Map(list.map((x) => [x.eventId, x]));
+
 function overall_data_arrange(data) {
 
     //開発用
@@ -34,10 +37,9 @@ function overall_data_arrange(data) {
 
 
     //魔道杯情報を追加する
+    const cupById = indexByEventId(cup_data);
     data = _.each(data, element => {
-        cd = _(cup_data).filter(x => {
-            return x.eventId === element.eventId;
-        }).flatten().value();
+        const cd = [cupById.get(element.eventId)];
         element.eventName = cd[0].data.eventName; //魔道杯名
         element.eventImg = cd[0].data.eventImg; //魔道杯ロゴ
         element.eventYear = cd[0].data.eventYear; //開催年
@@ -49,11 +51,10 @@ function overall_data_arrange(data) {
 
 
     //グランドスラム判定
+    const dailyById = indexByEventId(daily_data);
     data = _.each(data, element => {
         if (element.rank === 1 && element.eventId >= 24) {
-            const dd = _.filter(daily_data, x => {
-                return x.eventId === element.eventId;
-            });
+            const dd = dailyById.has(element.eventId) ? [dailyById.get(element.eventId)] : [];
             //console.log(dd);
 
             const dailyTop = [];
@@ -88,10 +89,9 @@ function overall_data_arrange(data) {
     //console.log(data);
 
     //上下ポイント差
+    const overallById = indexByEventId(overall_data);
     data = _.each(data, element => {
-        const currentOverall = _.find(overall_data, x => {
-            return x.eventId === element.eventId;
-        });
+        const currentOverall = overallById.get(element.eventId);
         const higherEntry = currentOverall ? currentOverall.data[element.rank - 2] : undefined;
         const lowerEntry = currentOverall ? currentOverall.data[element.rank] : undefined;
         const marginPoint = {
@@ -106,13 +106,14 @@ function overall_data_arrange(data) {
 
     //記録等を追加する
     //過去の魔道杯を参照する　Compare
-    const compare = _.cloneDeep(data);
+    // 加工前の値を保存し、ユーザー（alias）ごとにまとめておく（全件を毎回走査しない）
+    const compare = _.groupBy(data.map(x => ({ ...x })), 'alias');
     data = _.each(data, element => {
         if (element.alias !== '') {
             const pastResult = [];
-            _(compare).filter(x => {
-                return x.alias === element.alias && x.eventId <= element.eventId
-            }).each(x => {
+            compare[element.alias].filter(x => {
+                return x.eventId <= element.eventId
+            }).forEach(x => {
                 pastResult.push({
                     eventId: x.eventId,
                     rank: x.rank,
@@ -427,10 +428,9 @@ function daily_data_arrange(data) {
 
 
     //魔道杯情報を追加する
+    const cupById = indexByEventId(cup_data);
     data = _.each(data, element => {
-        cd = _(cup_data).filter(x => {
-            return x.eventId === element.eventId;
-        }).flatten().value();
+        const cd = [cupById.get(element.eventId)];
         element.eventName = cd[0].data.eventName; //魔道杯名
         element.eventImg = cd[0].data.eventImg; //魔道杯ロゴ
         element.eventYear = cd[0].data.eventYear; //開催年
@@ -442,11 +442,10 @@ function daily_data_arrange(data) {
 
 
     //グランドスラム判定
+    const dailyById = indexByEventId(daily_data);
     data = _.each(data, element => {
         if (element.rank === 1 && element.eventId >= 24) {
-            const dd = _.filter(daily_data, x => {
-                return x.eventId === element.eventId;
-            });
+            const dd = dailyById.has(element.eventId) ? [dailyById.get(element.eventId)] : [];
             //console.log(dd);
 
             const dailyTop = [];
@@ -494,14 +493,15 @@ function daily_data_arrange(data) {
 
     //記録等を追加する
     //過去の魔道杯を参照する　Compare
-    const compare = _.cloneDeep(data);
+    // 加工前の値を保存し、ユーザー（alias）ごとにまとめておく（全件を毎回走査しない）
+    const compare = _.groupBy(data.map(x => ({ ...x })), 'alias');
     data = _.each(data, element => {
         if (element.alias !== '') {
             const pastResult = [];
-            _(compare).filter(x => {
-                return x.alias === element.alias && (x.eventId < element.eventId ||
-                    (x.eventId === element.eventId && x.day <= element.day))
-            }).each(x => {
+            compare[element.alias].filter(x => {
+                return x.eventId < element.eventId ||
+                    (x.eventId === element.eventId && x.day <= element.day)
+            }).forEach(x => {
                 pastResult.push({
                     eventId: x.eventId,
                     day: x.day,
