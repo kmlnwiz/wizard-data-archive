@@ -93,11 +93,6 @@ input[type="button"]:focus {
     pointer-events: all;
 }
 
-.bottom-menu {
-    margin-top: calc(48px + constant(safe-area-inset-bottom));
-    margin-top: calc(48px + env(safe-area-inset-bottom));
-}
-
 .topbar {
     background-color: rgba(255, 255, 255, 0.7);
 }
@@ -142,21 +137,6 @@ table tr:last-child td {
     color: white !important;
 }
 
-.pg-scroll {
-    padding-bottom: calc(8px + constant(safe-area-inset-bottom));
-    padding-bottom: calc(8px + env(safe-area-inset-bottom));
-}
-
-.pg-scroll:hover {
-    background-color: rgba(16, 35, 78, 0.9) !important;
-    cursor: pointer;
-}
-
-.pg-scroll {
-    border-left: none !important;
-    border-right: none !important;
-    border-bottom: none !important;
-}
 
 .pagination li button:hover {
     background-color: rgba(16, 35, 78, 0.9) !important;
@@ -703,8 +683,23 @@ span[class*="modal-rank"] {
     background-color: white;
 }
 
+/* ページ送り：ボタンを1つずつ角丸にして少し間隔をあける（ページ番号の選択とも形を揃える） */
+.pagination {
+    gap: 4px;
+}
+
+.pagination .page-link,
+.pagination .page-select {
+    margin-left: 0 !important;
+    border-radius: 0.5rem !important;
+}
+
+/* 押せないボタンは透けさせず、暗くして区別する */
 .pagination .page-item.disabled .page-link {
-    opacity: 0.45;
+    border-color: rgba(210, 184, 134, 0.45) !important;
+    background-color: #1a0606 !important;
+    background-image: none !important;
+    color: rgba(255, 255, 255, 0.35) !important;
 }
 
 /* 縦方向のスクロール領域を作らずに横はみ出しだけ隠す（position: sticky を壊さない） */
@@ -913,9 +908,9 @@ span[class*="modal-rank"] {
     color: #6c757d !important;
 }
 
-/* 下部の固定メニュー（▲▼）に最後のコンテンツが隠れないように */
+/* 最下部の余白（iPhone のホームバー分も確保） */
 body {
-    padding-bottom: calc(56px + env(safe-area-inset-bottom)) !important;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom)) !important;
 }
 
 /* 横に長い表は枠の中で横スクロール（site-ui.js が自動で包む） */
