@@ -23,7 +23,6 @@ const PRECACHE = [
     './js/common.js',
     './js/home.js',
     './img/materials/Loading.gif',
-    './img/icons/icon-192.png',
 ];
 
 self.addEventListener('install', (event) => {
