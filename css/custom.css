@@ -185,9 +185,16 @@ img[class^="bd-data-img-rank"] {
     background-color: rgba(30, 0, 0, 0.9);
 }
 
-.board-data:hover {
+/* タッチ端末でタップ後に色が残らないよう、ホバーできる端末だけに適用 */
+@media (hover: hover) {
+    .board-data:hover {
+        background-color: rgba(16, 35, 78, 0.9);
+        cursor: pointer;
+    }
+}
+
+.board-data:active {
     background-color: rgba(16, 35, 78, 0.9);
-    cursor: pointer;
 }
 
 .board-data-img {
@@ -889,5 +896,72 @@ span[class*="modal-rank"] {
 
     .search-sort {
         max-width: 10.5rem;
+    }
+}
+
+/* ================= サイト全体のスマホ向け調整 ================= */
+
+/* Bootstrap 5.3 で text-muted が暗くなり、暗い背景上で読めなくなったため 5.1 の色に戻す */
+.text-muted {
+    color: #6c757d !important;
+}
+
+/* 下部の固定メニュー（▲▼）に最後のコンテンツが隠れないように */
+body {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom)) !important;
+}
+
+/* 横に長い表は枠の中で横スクロール（site-ui.js が自動で包む） */
+.table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.table-scroll > table {
+    margin-bottom: 0;
+}
+
+/* タップ時の青いハイライトを消す（押下時の色変化で代替） */
+a, button, .board-data, .cup-list {
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 575.98px) {
+    /* 表の文字を少し小さくして1画面に収まりやすく */
+    .table-wiz,
+    .table-scroll > .table {
+        font-size: 0.82rem;
+    }
+
+    .table-wiz td,
+    .table-wiz th {
+        white-space: nowrap;
+    }
+
+    /* 見出しバーを少し小さく */
+    .heading-bar.h4 {
+        font-size: 1.2rem;
+    }
+
+    /* デッキの結果タグ（総合1位・1日目など）が折り返さないように */
+    .Deck_Area .border-top.col {
+        font-size: 0.72rem;
+        white-space: nowrap;
+        letter-spacing: -0.03em;
+    }
+
+    /* パンくずリストは1行で横スクロール */
+    .topbar .breadcrumb {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        white-space: nowrap;
+        scrollbar-width: none;
+    }
+
+    /* ページ送りのボタンを押しやすく */
+    .pagination .page-link {
+        min-height: 40px;
+        display: flex;
+        align-items: center;
     }
 }
