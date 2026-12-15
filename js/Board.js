@@ -7,7 +7,7 @@ overall_data_output = function (array) {
     let output_count = 0;
 
     //HTML出力
-    output_html += `<div class="p-2 border border-2 border-wiz rounded text-center fw-bold h4 heading-bar text-white">総合ボード</div>`;
+    output_html += `<div class="p-2 border border-2 border-wiz rounded text-center fw-bold h4 heading-bar text-white position-relative">総合ボード${array.length && typeof BoardImage !== 'undefined' ? `<button type="button" class="btn btn-sm board-image-btn" data-board-image=".Board_Area" title="画像で保存" aria-label="ボードを画像で保存"><i class="bi bi-image"></i><span class="d-none d-sm-inline ms-1">画像</span></button>` : ''}</div>`;
 
 
     if (array.length) {
@@ -210,6 +210,6 @@ overall_data_output = function (array) {
 
 
     //Board_Areaクラスにボードを出力
-    $('.Board_Area').html(output_html);
+    $('.Board_Area').html(output_html).data('rows', array);
     $('.Modal_Area_Overall').html(output_html_modal);
 };

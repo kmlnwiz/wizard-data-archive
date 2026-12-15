@@ -303,15 +303,26 @@ const DataSearch = (() => {
             $('.search-active-count').text(chips.length || '').toggleClass('d-none', chips.length === 0);
         };
 
+        /**
+         * 検索結果の先頭へスクロール
+         * スマホで検索エリアが上部に追従しているときは、その高さ分だけ手前で止める
+         */
+        const scrollToResults = () => {
+            const $sticky = $('.search-sticky');
+            const isSticky = $sticky.length > 0 && $sticky.css('position') === 'sticky';
+            const $target = isSticky ? $('.js-pagination').first() : $results;
+            if (!$target.length) return;
+            const offset = (isSticky ? $sticky.outerHeight() : 0) + 8;
+            window.scrollTo({ top: $target.offset().top - offset, behavior: 'smooth' });
+        };
+
         const showPage = (n, { scroll = false } = {}) => {
             page = Math.min(Math.max(1, n), pageCount());
             config.render(result.slice((page - 1) * config.pageSize, page * config.pageSize));
             renderSummary();
             renderPagination();
             saveUrl(readState());
-            if (scroll && $results.length) {
-                window.scrollTo({ top: $results.offset().top - 8, behavior: 'smooth' });
-            }
+            if (scroll) scrollToResults();
         };
 
         /* ---------- 操作 ---------- */
@@ -337,9 +348,14 @@ const DataSearch = (() => {
         $form.on('submit', (e) => {
             e.preventDefault();
             search();
-            // スマホでは結果が見えるように検索パネルを閉じる
-            bootstrap.Collapse.getOrCreateInstance(document.getElementById('search-panel'), { toggle: false }).hide();
-            window.scrollTo({ top: $results.offset().top - 8, behavior: 'smooth' });
+            // 結果が見えるように検索パネルを閉じてから結果へ移動
+            const panel = document.getElementById('search-panel');
+            if (panel.classList.contains('show')) {
+                panel.addEventListener('hidden.bs.collapse', scrollToResults, { once: true });
+                bootstrap.Collapse.getOrCreateInstance(panel, { toggle: false }).hide();
+            } else {
+                scrollToResults();
+            }
         });
         $form.on('reset', (e) => {
             e.preventDefault();
