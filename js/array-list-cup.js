@@ -21,20 +21,17 @@ $(function () {
         return decodeURIComponent(results[2].replace(/\+/g, " "));
     };
 
-    if (/^[0-9]{4}$/.test(page_id) === false) {
+    // id は開催年（2013〜最新年）。未指定なら最新年、不正なら最新年へ移動
+    const latestYear = cup_data[0].data.eventYear;
+    if (page_id === null || page_id === '') {
+        eventYear = latestYear;
+    } else if (/^[0-9]{4}$/.test(page_id) && Number(page_id) >= 2013 && Number(page_id) <= latestYear) {
+        eventYear = Number(page_id);
+    } else {
         alert('不正なパラメータ');
-        location.href = `?id=${cup_data[0].data.eventYear}`;
-    };
-
-    //console.log(page_id)
-
-    /*if (page_id == null) {
-        setTimeout(function () {
-            location.href = `?id=${cup_data[0].data.eventYear}`;
-        }, 5000);
-    };*/
-
-    page_id !== null ? eventYear = escapeHtml(page_id) : eventYear = cup_data[0].data.eventYear;
+        location.replace(`?id=${latestYear}`);
+        return;
+    }
     $('.current-pg').html(`${eventYear}年開催`);
 });
 
@@ -46,6 +43,8 @@ $(function () {
         $('.Event_this_page').html(`魔道杯一覧（${eventYear}年開催）`);
     };
 
+    // 不正な id で移動中のときは何もしない
+    if (typeof eventYear === 'undefined') return;
     page_title();
     info();
 });

@@ -114,13 +114,10 @@
         </div>
 
     </div>
-    <div id="modal-html2canvas-overall"></div>
-    <div id="modal-html2canvas-daily"></div>
 
     <!-- JavaScript -->
     <script src="../js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
     <script src="../js/jquery-3.6.0.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.0.0-rc.5/dist/html2canvas.min.js"></script>
     <script src="../js/lodash.min.js"></script>
     <script src="../js/modern-screenshot.min.js"></script>
     <script src="../js/board-image.js"></script>
@@ -130,7 +127,6 @@
     <script src="../js/Deck.js"></script>
     <script src="../js/cup-data.js"></script>
     <script src="../js/data-ready.js"></script>
-    <script src="../js/grade-calc.js"></script>
     <script src="../js/common.js"></script>
 
     <script src="../data/overall_data.js"></script>
@@ -149,60 +145,6 @@
         $(window).on('load', function () {
             $('#loader-bg').fadeOut();
         });
-    </script>
-    <script>
-        //画像生成
-        document.createImg_overall = () => {
-
-            $('.loadingImg-overall').removeClass('d-none');
-            $('.loadedImg-overall').addClass('d-none');
-            $('#overall-canvas').removeClass('d-none');
-            setTimeout(function () {
-                const content = document.querySelector('#overall-canvas');
-                const canvasElement = document.querySelector('#overall-canvas-output');
-
-                html2canvas(content, {
-                    backgroundColor: "rgba(30,0,0,0.9)",
-                    scrollX: 0,
-                    scrollY: 0,
-                    allowTaint: true,
-                    proxy: true,
-                    useCORS: true,
-                }).then(canvas => {
-                    canvasElement.src = canvas.toDataURL();
-                });
-                $('.loadingImg-overall').addClass('d-none');
-                $('.loadedImg-overall').removeClass('d-none');
-                $('#overall-canvas').addClass('d-none');
-            }, 100)
-        };
-    </script>
-    <script>
-        //画像生成
-        document.createImg_daily = () => {
-
-            $('.loadingImg-daily').removeClass('d-none');
-            $('.loadedImg-daily').addClass('d-none');
-            $('#daily-canvas').removeClass('d-none');
-            setTimeout(function () {
-                const content = document.querySelector('#daily-canvas');
-                const canvasElement = document.querySelector('#daily-canvas-output');
-
-                html2canvas(content, {
-                    backgroundColor: "rgba(30,0,0,0.9)",
-                    scrollX: 0,
-                    scrollY: 0,
-                    allowTaint: true,
-                    proxy: true,
-                    useCORS: true,
-                }).then(canvas => {
-                    canvasElement.src = canvas.toDataURL();
-                });
-                $('.loadingImg-daily').addClass('d-none');
-                $('.loadedImg-daily').removeClass('d-none');
-                $('#daily-canvas').addClass('d-none');
-            }, 100)
-        };
     </script>
     <!-- JavaScript -->
 

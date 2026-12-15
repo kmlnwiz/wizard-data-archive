@@ -1,222 +1,237 @@
-//デッキを出力するスクリプト
+/**
+ * デッキ表示（魔道杯ページ・デッキページ・個人成績ページで共通）
+ *
+ * 高速化のポイント
+ * 1. 精霊の詳細モーダルは「押したときに1つだけ」作る
+ *    （以前は全精霊分を最初に作っていた：デッキ一覧ページでは約2,000個）
+ * 2. 魔道杯がたくさんあるときは、最初は少しだけ描画し、
+ *    画面の下に近づいたら続きを描画する（デッキ一覧ページなど）
+ * 3. HTML は配列に貯めて最後に1回だけ結合・挿入する
+ */
+const DeckView = (() => {
 
-//ボード出力
-deck_output = function (array) {
+    const FIRST_CHUNK = 6;   // 最初に描画する魔道杯の数
+    const NEXT_CHUNK = 8;    // スクロールで追加する魔道杯の数
+    const CARD_URL = (id, size = 'small', variant = 0) => `https://i-cf.quiz.colopl.jp/img/card/${size}/${id}_${variant}.png`;
+    const FRAME_URL = (frame) => `https://i-cf.quiz.colopl.jp/img/pvnranking/frame/${frame}.png`;
+    const NO_DRAG = 'onselectstart="return false;" onmousedown="return false;"';
+    const esc = (s) => _.escape(String(s ?? ''));
 
-    let output_html = '';
-    let output_html_modal = '';
+    // 描画中の精霊情報（モーダルを作るときに参照する）
+    let cards = [];
+    // 描画のたびに増える番号（古い描画の続きが走らないようにする）
+    let generation = 0;
+    let observer = null;
 
-    //HTML出力
-    output_html += `<div class="p-2 border border-2 border-wiz rounded text-center fw-bold h4 heading-bar text-white">デッキ</div>`;
+    // 結果タグ（result の番号 → 表示名）
+    const RESULT_TAGS = [[1, '総合1位'], [2, '総合2位'], [3, '総合3位'], [4, '1日目'], [5, '2日目'], [6, '3日目'], [7, '4日目']];
+    const RESULT_TAGS_1P = [[8, '総合1P'], [9, '全体D表彰台']];
 
-
-    if (array.length) {
-        for (const i in array) {
-
-            if (array.length > 0) {
-                if ((i) != 0) {
-                    output_html += `<hr>`;
-                };
-
-                output_html += `<a href="cup-data.html?id=${array[i].eventId}" class="mt-3 mb-1 p-2 border border-2 border-wiz cup-list rounded d-flex flex-row text-decoration-none text-dark">`;
-                output_html += `<img class="mx-auto d-block deck-data-logoImg" src="../img/logoImg/${cup_data[cup_data.length - array[i].eventId].data.eventImg}.png" onselectstart="return false;" onmousedown="return false;" />`;
-                output_html += `</a >`;
-            };
-
-            let deck_NoCollapse = array[i].data.filter(x => {
-                return x.collapse === undefined || x.collapse !== true;
-            });
-            let deck_Collapse = array[i].data.filter(x => {
-                return x.collapse === true;
-            });
-
-            if (!deck_NoCollapse.length) {
-                deck_NoCollapse = _.cloneDeep(deck_Collapse);
-                deck_Collapse = [];
-            };
-
-            //console.log(deck_NoCollapse, deck_Collapse);
-
-            function deck_output(Array) {
-
-                if (Array.length <= 1) {
-                    output_html += `<div class="row g-1">`; //1
-                } else if (Array.length <= 2) {
-                    output_html += `<div class="row row-cols-md-2 g-1">`; //1
-                } else if (Array.length <= 3) {
-                    output_html += `<div class="row row-cols-md-2 row-cols-xl-3 g-1">`; //1
-                } else if (Array.length >= 4) {
-                    output_html += `<div class="row row-cols-md-2 row-cols-xl-3 row-cols-xxl-4 g-1">`; //1
-                };
-                for (const j in Array) {
-
-                    output_html += `<div class="d-flex flex-column mt-0">`; //2
-                    output_html += `<div class="my-1 p-0 h-100 border border-wiz border-1 deck-data rounded d-flex flex-column overflow-hidden">`; //3
-
-                    output_html += `<div class="mx-auto">`; //4
-                    for (let k = 0; k < 5; k++) {
-
-                        output_html += `<div class="m-1 p-0 d-inline-block">`;
-
-                        //精霊
-                        if (Array[j].card[k] !== undefined) {
-                            if (!(Array[j].is_EX == undefined || Array[j].is_EX[k] == false)) {
-                                output_html += `<img class="deck-data-img-exas position-absolute" src="../img/materials/EX-AS.png" data-bs-toggle="modal" data-bs-target="#modalid-deck-${Array[j].collapse ? `C` : ''}${array[i].eventId}-${j}-${k}" loading="lazy"/>`;
-                                output_html += `<img class="deck-data-img-frame-ex position-absolute" src="https://i-cf.quiz.colopl.jp/img/pvnranking/frame/${Array[j].frame[k]}.png" onselectstart="return false;" loading="lazy">`
-                                output_html += `<img class="deck-data-img-card-ex" src="https://i-cf.quiz.colopl.jp/img/card/small/${Array[j].card[k]}_0.png" onselectstart="return false;" onmousedown="return false;"/ loading="lazy">`;
-                            } else {
-                                output_html += `<img class="deck-data-img-frame position-absolute" src="https://i-cf.quiz.colopl.jp/img/pvnranking/frame/${Array[j].frame[k]}.png" onselectstart="return false;" data-bs-toggle="modal" data-bs-target="#modalid-deck-${Array[j].collapse ? `C` : ''}${array[i].eventId}-${j}-${k}" loading="lazy">`;
-                                output_html += `<img class="deck-data-img-card" src="https://i-cf.quiz.colopl.jp/img/card/small/${Array[j].card[k]}_0.png" onselectstart="return false;" onmousedown="return false;"/ loading="lazy">`;
-                            };
-                        } else {
-                            output_html += `<img class="deck-data-img position-absolute" src="../img/materials/frame_undefined.png" onselectstart="return false;" loading="lazy"/>`;
-                            output_html += `<img class="deck-data-img" src="../img/materials/card_undefined.png" onselectstart="return false;" onmousedown="return false;" loading="lazy"/>`;
-                        };
-
-                        output_html += `</div>`;
-
-                    };
-                    output_html += `</div>`; // 4/
-
-                    output_html += `<div class="container-fluid border-top border-2 border-wiz p-0">`; //5
-                    output_html += `<div class="row m-0 fw-bold text-center">`; //6
-                    if (Array[j].userName !== undefined && Array[j].userName !== "") {
-                        output_html += `<div class="col m-0 p-0">${Array[j].desc == undefined ? '覇級' : `${Array[j].desc}`}</div>`;
-                        output_html += `<div class="col m-0 p-0 border-start border-wiz">`;
-                        output_html += `<a href="user-result.html?user=${encodeURIComponent(Array[j].alias)}" class="text-white text-decoration-none ranking-name">${Array[j].userName}</a>`;
-                        output_html += `</div>`;
-
-                        output_html += `</div>`; // 6/
-
-                        output_html += `<div class="row m-0 p-0 fw-bold text-center">` //6;
-                        if (!Array[j].result.includes(8) && !Array[j].result.includes(9)) {
-                            output_html += `${Array[j].result.includes(1) ? `<div class="col m-0 p-0 small-2 border-wiz border-top bg-wiz-blue">総合1位</div>` : `<div class="col m-0 p-0 small-2 border-wiz border-top text-muted">総合1位</div>`}`;
-                            output_html += `${Array[j].result.includes(2) ? `<div class="col m-0 p-0 small-2 border-wiz border-top border-start bg-wiz-blue">総合2位</div>` : `<div class="col m-0 p-0 small-2 border-wiz border-top border-start text-muted">総合2位</div>`}`;
-                            output_html += `${Array[j].result.includes(3) ? `<div class="col m-0 p-0 small-2 border-wiz border-top border-start bg-wiz-blue">総合3位</div>` : `<div class="col m-0 p-0 small-2 border-wiz border-top border-start text-muted">総合3位</div>`}`;
-                            output_html += `${Array[j].result.includes(4) ? `<div class="col m-0 p-0 small-2 border-wiz border-top border-start bg-wiz-blue">1日目</div>` : `<div class="col m-0 p-0 small-2 border-wiz border-top border-start text-muted">1日目</div>`}`;
-                            output_html += `${Array[j].result.includes(5) ? `<div class="col m-0 p-0 small-2 border-wiz border-top border-start bg-wiz-blue">2日目</div>` : `<div class="col m-0 p-0 small-2 border-wiz border-top border-start text-muted">2日目</div>`}`;
-                            output_html += `${Array[j].result.includes(6) ? `<div class="col m-0 p-0 small-2 border-wiz border-top border-start bg-wiz-blue">3日目</div>` : `<div class="col m-0 p-0 small-2 border-wiz border-top border-start text-muted">3日目</div>`}`;
-                            output_html += `${Array[j].result.includes(7) ? `<div class="col m-0 p-0 small-2 border-wiz border-top border-start bg-wiz-blue">4日目</div>` : `<div class="col m-0 p-0 small-2 border-wiz border-top border-start text-muted">4日目</div>`}`;
-                            output_html += `</div>`; // 6/
-                        } else {
-                            output_html += `${Array[j].result.includes(8) ? `<div class="col m-0 p-0 small-2 border-wiz border-top bg-wiz-blue">総合1P</div>` : `<div class="col m-0 p-0 small-2 border-wiz border-top text-muted">総合1P</div>`}`;
-                            output_html += `${Array[j].result.includes(9) ? `<div class="col m-0 p-0 small-2 border-wiz border-top border-start bg-wiz-blue">全体D表彰台</div>` : `<div class="col m-0 p-0 small-2 border-wiz border-top border-start text-muted">全体D表彰台</div>`}`;
-                            output_html += `</div>`; // 6/
-                        }
-                    } else {
-                        output_html += `<div class="col m-0 p-0">${Array[j].desc == undefined ? '覇級' : `${Array[j].desc}`}</div>`;
-
-                        output_html += `</div>`; // 6/
-                    };
-                    output_html += `</div>`; // 5/
-
-                    output_html += `</div>`; // 3/
-                    output_html += `</div>`; // 2/
-
-                    for (let k = 0; k < 5; k++) {
-                        if (Array[j].card[k] !== undefined) {
-                            /* モーダルエリア */
-                            output_html_modal += `<div class="modal fade" id="modalid-deck-${Array[j].collapse?`C`:''}${array[i].eventId}-${j}-${k}" tabindex="-1" aria-labelledby="modalcontent-${Array[j].collapse?`C`:''}${array[i].eventId}-${j}-${k}" aria-hidden="true">`;
-                            output_html_modal += `<div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">`;
-                            output_html_modal += `<div class="modal-content border-wiz bg-wiz text-white">`;
-                            output_html_modal += `<div class="modal-header border-wiz p-2">`;
-
-                            //画像　ヘッダー
-                            Array[j].rank <= 3 ? img_no =
-                                Array[j].img :
-                                img_no = "card_05302";
-
-                            output_html_modal += `<h5 class="modal-title" id="modalcontent-${Array[j].collapse ? `C` : ''}${array[i].eventId}-${j}-${k}">`;
-                            output_html_modal += `<img class="p-0 m-0 position-absolute" src="https://i-cf.quiz.colopl.jp/img/pvnranking/frame/${Array[j].frame[k]}.png" style="height: 42px; width: 42px;" onselectstart="return false;" loading="lazy" />`;
-                            output_html_modal += `<img class="p-0 m-0" src="https://i-cf.quiz.colopl.jp/img/card/small/${Array[j].card[k]}_0.png" style="height: 42px; width: 42px;" onselectstart="return false;" onmousedown="return false;" loading="lazy"/>`;
-                            output_html_modal += `<span class="ms-2 fw-bold small">${Array[j].cardName[k]}</span>`;
-                            output_html_modal += `</h5>`;
-
-                            output_html_modal += `<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>`;
-                            output_html_modal += `</div>`;
-
-                            //モーダルコンテンツ
-                            output_html_modal += `<div class="modal-body">`;
-
-                            output_html_modal += `<figure class="figure p-0 my-0 d-block">`;
-                            output_html_modal += `<img class="mx-auto d-block deck-img" src="https://i-cf.quiz.colopl.jp/img/card/middle/${Array[j].card[k]}_1.png" onselectstart="return false;" onmousedown="return false;" loading="lazy"/>`;
-                            //output_html_modal += `<figcaption class="figure-caption text-center">©Colopl.Inc</figcaption>`;
-                            output_html_modal += `</figure>`;
-
-                            /*
-                            output_html_modal += `<div class="row my-1 mx-1 small">`;
-                            output_html_modal += `<div class="col-4 p-1 fw-bold text-center rounded-start border border-end-0 border-wiz">`;
-                            output_html_modal += `レベル`;
-                            output_html_modal += `</div>`;
-                            output_html_modal += `<div class="col-4 p-1 fw-bold text-center border border-wiz border-start border-end border-wiz">`;
-                            output_html_modal += `マナプラス`;
-                            output_html_modal += `</div>`;
-                            output_html_modal += `<div class="col-4 p-1 fw-bold text-center rounded-end border border-start-0 border-wiz">`;
-                            output_html_modal += `潜在能力`;
-                            output_html_modal += `</div>`;
-                            output_html_modal += `</div>`;
-
-
-                            output_html_modal += `<div class="row mt-1 mx-1 small-2">`;
-                            output_html_modal += `<div class="col-4 p-1 fw-bold text-center rounded-top-start border-end-0 border border-wiz">`;
-                            output_html_modal += Array[j].item ? (Array[j].item[k][0] ? `${Array[j].item[k][0]}` : `潜在結晶`) : `潜在結晶`;
-                            output_html_modal += `</div>`;
-                            output_html_modal += `<div class="col-8 p-1 rounded-top-end border border-wiz">`;
-                            output_html_modal += ``;
-                            output_html_modal += `</div>`;
-                            output_html_modal += `</div>`;
-
-                            output_html_modal += `<div class="row mb-1 mx-1 small-2">`;
-                            output_html_modal += `<div class="col-4 p-1 fw-bold text-center rounded-bottom-start border-end-0 border border-top-0 border-wiz ">`;
-                            output_html_modal += Array[j].item ? (Array[j].item[k][1] ? `${Array[j].item[k][1]}` : `潜在結晶`) : `潜在結晶`;
-                            output_html_modal += `</div>`;
-                            output_html_modal += `<div class="col-8 p-1 rounded-bottom-end border border-top-0 border-wiz">`;
-                            output_html_modal += ``;
-                            output_html_modal += `</div>`;
-                            output_html_modal += `</div>`;
-                            */
-
-                            output_html_modal += `</div>`;
-
-                            output_html_modal += `<div class="modal-footer border-wiz p-1">`;
-                            output_html_modal += `<button type="button" onclick="window.open('https://www.google.co.jp/search?q=${encodeURIComponent(Array[j].cardName[k])}','_blank','noreferrer')" class="btn btn-success bg-gradient d-block my-2">検索する</button>`;
-                            output_html_modal += `<button type="button" class="btn btn-secondary bg-gradient" data-bs-dismiss="modal">Close</button>`;
-                            output_html_modal += `</div>`;
-                            output_html_modal += `</div>`;
-                            output_html_modal += `</div>`;
-                            output_html_modal += `</div>`;
-                            output_html_modal += `</div>`;
-                            /* モーダルエリア */
-                        };
-                    };
-                };
-                output_html += `</div>`; // 1/
-            };
-
-            deck_output(deck_NoCollapse);
-
-            //
-            if (deck_Collapse.length) {
-                //総合4位~10位、全体表彰台
-                output_html += `<button class="btn btn-primary bg-gradient w-100 mb-1" type="button" data-bs-toggle="collapse" data-bs-target="#deck${array[i].eventId}" aria-expanded="false" aria-controls="collapse${array[i].eventId}">もっと見る</button>`;
-
-                output_html += `<div class="collapse" id="deck${array[i].eventId}">`; //0
-                deck_output(deck_Collapse);
-                output_html += `</div>`; //0
-            };
-            //
-
-        };
-
-    } else {
-        output_html += `<div class="bg-film text-dark rounded align-items-center text-center mb-0 p-3">`;
-        output_html += `<i class="bi bi-exclamation-triangle me-2 h3 fw-bold"></i>`;
-        output_html += `<div>デッキデータが存在しません。</div>`;
-        output_html += `</div>`;
+    const rowColsClass = (count) => {
+        if (count <= 1) return 'row g-1';
+        if (count <= 2) return 'row row-cols-md-2 g-1';
+        if (count <= 3) return 'row row-cols-md-2 row-cols-xl-3 g-1';
+        return 'row row-cols-md-2 row-cols-xl-3 row-cols-xxl-4 g-1';
     };
 
+    /** 精霊1枚（押すと詳細） */
+    const cardHtml = (deck, k) => {
+        const id = deck.card[k];
+        if (id === undefined) {
+            return `<div class="m-1 p-0 d-inline-block">`
+                + `<img class="deck-data-img position-absolute" src="../img/materials/frame_undefined.png" alt="" loading="lazy"/>`
+                + `<img class="deck-data-img" src="../img/materials/card_undefined.png" alt="" loading="lazy"/>`
+                + `</div>`;
+        }
+        const index = cards.push({ id, frame: deck.frame[k], name: deck.cardName[k] }) - 1;
+        const open = `data-deck-card="${index}" role="button" tabindex="0" aria-label="${esc(deck.cardName[k])}"`;
+        // 元の判定と同じ（is_EX があり、その精霊が false でなければ EX）
+        const isEx = deck.is_EX != undefined && deck.is_EX[k] != false;
+        if (isEx) {
+            return `<div class="m-1 p-0 d-inline-block">`
+                + `<img class="deck-data-img-exas position-absolute" src="../img/materials/EX-AS.png" ${open} alt="" loading="lazy"/>`
+                + `<img class="deck-data-img-frame-ex position-absolute" src="${FRAME_URL(deck.frame[k])}" alt="" loading="lazy">`
+                + `<img class="deck-data-img-card-ex" src="${CARD_URL(id)}" ${NO_DRAG} alt="" loading="lazy"/>`
+                + `</div>`;
+        }
+        return `<div class="m-1 p-0 d-inline-block">`
+            + `<img class="deck-data-img-frame position-absolute" src="${FRAME_URL(deck.frame[k])}" ${open} alt="" loading="lazy">`
+            + `<img class="deck-data-img-card" src="${CARD_URL(id)}" ${NO_DRAG} alt="" loading="lazy"/>`
+            + `</div>`;
+    };
 
-    //Deck_Areaクラスにデッキを出力
-    $('.Deck_Area').html(output_html);
-    $('.Modal_Area_Deck').html(output_html_modal);
-};
+    const resultTags = (deck) => {
+        const tags = (deck.result.includes(8) || deck.result.includes(9)) ? RESULT_TAGS_1P : RESULT_TAGS;
+        return tags.map(([no, label], i) => {
+            const on = deck.result.includes(no);
+            return `<div class="col m-0 p-0 small-2 border-wiz border-top${i ? ' border-start' : ''} ${on ? 'bg-wiz-blue' : 'text-muted'}">${label}</div>`;
+        }).join('');
+    };
+
+    /** デッキ1つ（精霊5枚 + 掲載者 + 結果タグ） */
+    const deckHtml = (deck) => {
+        const out = [];
+        out.push(`<div class="d-flex flex-column mt-0">`);
+        out.push(`<div class="my-1 p-0 h-100 border border-wiz border-1 deck-data rounded d-flex flex-column overflow-hidden">`);
+        out.push(`<div class="mx-auto">`);
+        for (let k = 0; k < 5; k++) out.push(cardHtml(deck, k));
+        out.push(`</div>`);
+
+        out.push(`<div class="container-fluid border-top border-2 border-wiz p-0">`);
+        out.push(`<div class="row m-0 fw-bold text-center">`);
+        out.push(`<div class="col m-0 p-0">${deck.desc === undefined ? '覇級' : esc(deck.desc)}</div>`);
+        const hasUser = deck.userName !== undefined && deck.userName !== '';
+        if (hasUser) {
+            out.push(`<div class="col m-0 p-0 border-start border-wiz text-truncate">`
+                + `<a href="user-result.html?user=${encodeURIComponent(deck.alias)}" class="text-white text-decoration-none ranking-name">${esc(deck.userName)}</a>`
+                + `</div>`);
+        }
+        out.push(`</div>`);
+        if (hasUser) {
+            out.push(`<div class="row m-0 p-0 fw-bold text-center">${resultTags(deck)}</div>`);
+        }
+        out.push(`</div>`);
+        out.push(`</div>`);
+        out.push(`</div>`);
+        return out.join('');
+    };
+
+    const deckGroupHtml = (decks) => `<div class="${rowColsClass(decks.length)}">${decks.map(deckHtml).join('')}</div>`;
+
+    /** 魔道杯1つ分（ロゴ + デッキ一覧 + 「もっと見る」） */
+    const cupHtml = (cup, isFirst) => {
+        const out = [];
+        if (!isFirst) out.push(`<hr>`);
+        const info = cup_data[cup_data.length - cup.eventId];
+        const logo = info ? info.data.eventImg : '';
+        out.push(`<a href="cup-data.html?id=${cup.eventId}" class="mt-3 mb-1 p-2 border border-2 border-wiz cup-list rounded d-flex flex-row text-decoration-none text-dark">`
+            + `<img class="mx-auto d-block deck-data-logoImg" src="../img/logoImg/${logo}.png" alt="${info ? esc(info.data.eventName) : ''}" ${NO_DRAG} loading="lazy"/>`
+            + `</a>`);
+
+        let shown = cup.data.filter((x) => x.collapse !== true);
+        let hidden = cup.data.filter((x) => x.collapse === true);
+        if (!shown.length) {
+            shown = hidden;
+            hidden = [];
+        }
+
+        out.push(deckGroupHtml(shown));
+        if (hidden.length) {
+            // 総合4位~10位、全体表彰台
+            out.push(`<button class="btn btn-primary bg-gradient w-100 mb-1" type="button" data-bs-toggle="collapse" data-bs-target="#deck${cup.eventId}" aria-expanded="false" aria-controls="deck${cup.eventId}">もっと見る</button>`);
+            out.push(`<div class="collapse" id="deck${cup.eventId}">${deckGroupHtml(hidden)}</div>`);
+        }
+        return out.join('');
+    };
+
+    /* ---------- 精霊の詳細モーダル（押したときに1つだけ作る） ---------- */
+
+    const modalHtml = (card) => `
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+            <div class="modal-content border-wiz bg-wiz text-white">
+                <div class="modal-header border-wiz p-2">
+                    <h5 class="modal-title" id="deck-card-modal-title">
+                        <img class="p-0 m-0 position-absolute" src="${FRAME_URL(card.frame)}" style="height:42px; width:42px;" alt=""/>
+                        <img class="p-0 m-0" src="${CARD_URL(card.id)}" style="height:42px; width:42px;" ${NO_DRAG} alt=""/>
+                        <span class="ms-2 fw-bold small">${esc(card.name)}</span>
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="閉じる"></button>
+                </div>
+                <div class="modal-body">
+                    <figure class="figure p-0 my-0 d-block">
+                        <img class="mx-auto d-block deck-img" src="${CARD_URL(card.id, 'middle', 1)}" ${NO_DRAG} alt="${esc(card.name)}"/>
+                    </figure>
+                </div>
+                <div class="modal-footer border-wiz p-1">
+                    <a class="btn btn-success bg-gradient d-block my-2" href="https://www.google.co.jp/search?q=${encodeURIComponent(card.name)}" target="_blank" rel="noreferrer">検索する</a>
+                    <button type="button" class="btn btn-secondary bg-gradient" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>`;
+
+    const openCard = (el) => {
+        const card = cards[Number(el.getAttribute('data-deck-card'))];
+        if (!card) return;
+        let modal = document.getElementById('deck-card-modal');
+        if (!modal) {
+            $('body').append('<div class="modal fade" id="deck-card-modal" tabindex="-1" aria-labelledby="deck-card-modal-title" aria-hidden="true"></div>');
+            modal = document.getElementById('deck-card-modal');
+        }
+        modal.innerHTML = modalHtml(card);
+        bootstrap.Modal.getOrCreateInstance(modal).show();
+    };
+
+    $(document).on('click', '[data-deck-card]', function () {
+        openCard(this);
+    });
+    $(document).on('keydown', '[data-deck-card]', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openCard(this);
+        }
+    });
+
+    /* ---------- 描画 ---------- */
+
+    const emptyHtml = `<div class="bg-film text-dark rounded align-items-center text-center mb-0 p-3">`
+        + `<i class="bi bi-exclamation-triangle me-2 h3 fw-bold"></i><div>デッキデータが存在しません。</div></div>`;
+
+    /**
+     * デッキを .Deck_Area に描画する
+     * @param {Array} list 魔道杯ごとのデッキデータ（deck_data の要素の配列）
+     */
+    const render = (list) => {
+        generation++;
+        const myGeneration = generation;
+        cards = [];
+        if (observer) {
+            observer.disconnect();
+            observer = null;
+        }
+
+        const $area = $('.Deck_Area');
+        $('.Modal_Area_Deck').empty();
+        const heading = `<div class="p-2 border border-2 border-wiz rounded text-center fw-bold h4 heading-bar text-white">デッキ</div>`;
+
+        if (!list || !list.length) {
+            $area.html(heading + emptyHtml);
+            return;
+        }
+
+        let next = 0;
+        const appendChunk = (size) => {
+            const end = Math.min(list.length, next + size);
+            const html = [];
+            for (let i = next; i < end; i++) html.push(cupHtml(list[i], i === 0));
+            next = end;
+            $area.find('.deck-more').before(html.join(''));
+            if (next >= list.length) $area.find('.deck-more').remove();
+        };
+
+        $area.html(`${heading}<div class="deck-more py-3 text-center text-white-50 small">読み込み中…</div>`);
+        appendChunk(FIRST_CHUNK);
+
+        // 残りは、画面の下に近づいたら追加で描画する
+        if (next < list.length) {
+            const sentinel = $area.find('.deck-more')[0];
+            observer = new IntersectionObserver((entries) => {
+                if (myGeneration !== generation || !entries.some((e) => e.isIntersecting)) return;
+                appendChunk(NEXT_CHUNK);
+                if (next >= list.length) {
+                    observer.disconnect();
+                    observer = null;
+                } else {
+                    // まだ画面下の近くにあれば続けて描画させる（監視し直すと判定がもう一度届く）
+                    observer.unobserve(sentinel);
+                    observer.observe(sentinel);
+                }
+            }, { rootMargin: '1200px 0px' });
+            observer.observe(sentinel);
+        }
+    };
+
+    return { render };
+})();
+
+// 既存ページからの呼び出し名（cup-data.js / user_result.js / deck_search*.js）
+var deck_output = DeckView.render;

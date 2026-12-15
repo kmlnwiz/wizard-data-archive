@@ -21,21 +21,26 @@ $(function () {
         return decodeURIComponent(results[2].replace(/\+/g, " "));
     };
 
-    if (/^[0-9]{3}$/.test(page_id) === false && /^[0-9]{2}$/.test(page_id) === false && /^[0-9]{1}$/.test(page_id) === false) {
+    // id は 1〜最新回 の整数のみ受け付ける（未指定なら最新回、不正なら最新回へ移動）
+    const latestId = cup_data[0].eventId;
+    if (page_id === null || page_id === '') {
+        eventId = latestId;
+    } else if (/^[0-9]{1,3}$/.test(page_id) && Number(page_id) >= 1 && Number(page_id) <= cup_data.length) {
+        eventId = Number(page_id);
+    } else {
         alert('不正なパラメータ');
-        location.href = `?id=${cup_data[0].eventId}`;
-    };
-
-    page_id !== null ? eventId = escapeHtml(page_id) : eventId = cup_data[0].eventId;
+        location.replace(`?id=${latestId}`);
+        return;
+    }
     event_first = 1;
     event_last = cup_data.length;
     $('.current-pg').html(`${eventId} / ${event_last}`);
 
     //データ準備
     overall_data_arrange_ready();
-    overall_result = _.cloneDeep(overallDataArray);
+    overall_result = overallDataArray;
     daily_data_arrange_ready();
-    daily_result = _.cloneDeep(dailyDataArray);
+    daily_result = dailyDataArray;
     data_filter();
 });
 
@@ -54,6 +59,9 @@ $(function () {
         //console.log(Event_data[0].data.eventName)
         $('.Event_this_page').html(`第${eventId}回`);
     }
+
+    // 不正な id で移動中のときは何もしない
+    if (typeof eventId === 'undefined') return;
 
     $('.page-item').on("click", page_title);
     $('.page-item').on("click", page_Img);
@@ -333,189 +341,6 @@ data_filter = function () {
 
     deck_output(deck_result);
 
-    output1()
-        .then(function () {
-            //console.log(overall.length / 50)
-
-            let output_html_modal_html2canvas = '';
-            //テーブル生成
-            let overall_canvas = [];
-            for (let j = 0; j < Math.ceil(overall.length / 50); j++) {
-                let overall_canvas_html = '';
-                overall_canvas_html += `<table class="table table-sm table-wiz rounded-0 mb-0">`;
-                overall_canvas_html += `<thead>`;
-                overall_canvas_html += `<tr class="align-middle">`;
-                overall_canvas_html += `<th scope="col" class="text-center" style="width:25%;">順位</th>`;
-                overall_canvas_html += `<th scope="col" class="text-center">ユーザー名</th>`;
-                overall_canvas_html += `<th scope="col" class="text-center" style="width:25%;">ポイント</th>`;
-                overall_canvas_html += `<th scope="col" class="d-none d-lg-table-cell text-center" style="width:20%;">平均時速</th>`;
-                overall_canvas_html += `</tr>`;
-                overall_canvas_html += `</thead>`;
-                overall_canvas_html += `<tbody>`;
-
-                for (let i = j * 50; i < overall.length && i < (j + 1) * 50; i++) {
-                    overall_canvas_html += `<tr class="align-middle small small-lg-rel">`;
-
-                    //桁合わせ
-                    const rank_padding = '_'.repeat(2 - String(overall[i].rank).length);
-
-                    overall_canvas_html += `<td scope="col" class="text-center fw-bold" style="width:25%;">総合 ${overall[i].rank <= 10 ? `<span class="fw-bold h5 img-data-rank-top3"><span class="opacity-0">${rank_padding}</span>${overall[i].rank}</span>` : `<span class="fw-bold h5"><span class="opacity-0">${rank_padding}</span>${overall[i].rank}</span>`}位</td>`;
-                    overall_canvas_html += `<td scope="col" class="text-center fw-bold" style="text-overflow: ellipsis; white-space: nowrap; overflow: hidden; max-width: 0;">${overall[i].userName}</td>`;
-
-                    //桁合わせ
-                    let point_padding = '_'.repeat(8 - String(overall[i].point).length) + ','.repeat(Math.floor((9 - String(Math.round(overall[i].avgSpeed)).length) / 3));
-                    overall_canvas_html += `<td scope="col" class="text-center fw-bold" style="width:25%;"><span class="opacity-0">${point_padding}</span>${overall[i].point.toLocaleString()} Pt</td>`;
-                    point_padding = '';
-
-                    //桁合わせ
-                    point_padding = '_'.repeat(6 - String(Math.round(overall[i].avgSpeed)).length) + ','.repeat(Math.floor((6 - String(Math.round(overall[i].avgSpeed)).length) / 3));
-                    overall_canvas_html += `<td scope="col" class="d-none d-lg-table-cell text-center fw-bold" style="width:20%;"><span class="opacity-0">${point_padding}</span>${toThousandDecimal(Math.round(overall[i].avgSpeed * 100) / 100)} Pt/h</td>`;
-                    overall_canvas_html += `</tr>`;
-                };
-
-                overall_canvas_html += `</tbody>`;
-                overall_canvas_html += `</table>`;
-                overall_canvas.push(overall_canvas_html);
-            };
-
-            output_html_modal_html2canvas += `<div class="modal" id="modal-overall-table" tabindex="-1" aria-labelledby="modal-overall-tableLabel" aria-hidden="true">`;
-            output_html_modal_html2canvas += `<div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">`;
-
-            output_html_modal_html2canvas += `<div class="modal-content border-wiz bg-wiz text-white text-center">`;
-            output_html_modal_html2canvas += `<div class="modal-header border-wiz p-3 noselectable">`;
-            output_html_modal_html2canvas += `<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>`;
-            output_html_modal_html2canvas += `</div>`;
-            output_html_modal_html2canvas += `<div class="modal-body">`;
-            output_html_modal_html2canvas += `<div class="py-1 noselectable">時間が経っても画像化されない場合や処理が上手くいかなかった場合はウィンドウを再表示してください。</div>`;
-
-            output_html_modal_html2canvas += `<div class="loadingImg-overall my-2">`;
-            output_html_modal_html2canvas += `<div class="d-flex justify-content-center">`;
-            output_html_modal_html2canvas += `<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>`;
-            output_html_modal_html2canvas += `</div>`;
-            output_html_modal_html2canvas += `</div>`;
-
-            output_html_modal_html2canvas += `<div class="loadedImg-overall d-none">`;
-            output_html_modal_html2canvas += `<div class="my-2 py-2 fw-bold bg-film rounded text-dark noselectable">画像の生成が完了しました！</div>`;
-            for (let j = 0; j < Math.ceil(overall.length / 50); j++) {
-                output_html_modal_html2canvas += `<img id="overall-canvas-output" class="rounded border border-wiz img-fluid downloadImg my-1">`;
-            };
-            output_html_modal_html2canvas += `</div>`;
-            for (let j = 0; j < Math.ceil(overall.length / 50); j++) {
-                output_html_modal_html2canvas += `<div id="overall-canvas" class="my-1 noselectable">`;
-                output_html_modal_html2canvas += `<div class="w-100 py-2 bg-wiz">`;
-                //output_html_modal_html2canvas += `<img class="quiz-img-d d-block mx-auto" src="../img/logoImg/${cup_data[cup_data.length - eventId].data.eventImg}.png" style="height:3.5em;">`;
-                output_html_modal_html2canvas += `<img class="mx-auto bd-data-logoImg" src="../img/logoImg/${cup_data[cup_data.length - eventId].data.eventImg}.png" onselectstart="return false;" onmousedown="return false;" />`;
-                output_html_modal_html2canvas += `<br>`;
-                output_html_modal_html2canvas += `総合TOP50`;
-                output_html_modal_html2canvas += `</div>`;
-                output_html_modal_html2canvas += `${overall_canvas[j]}`;
-                output_html_modal_html2canvas += `<div class="w-100 bg-wiz py-1">`;
-                output_html_modal_html2canvas += `<span class="noselectable" style="">開催期間：${cup_data[cup_data.length - eventId].data.eventYear}年　${cup_data[cup_data.length - eventId].data.eventDate[0]}～${cup_data[cup_data.length - eventId].data.eventDate[1]}</span>`;
-                output_html_modal_html2canvas += `</div>`;
-                output_html_modal_html2canvas += `</div>`;
-            };
-            output_html_modal_html2canvas += `</div>`;
-            output_html_modal_html2canvas += `<div class="modal-footer noselectable border-wiz p-1">`;
-            //output_html_modal_html2canvas += `<a type="button" id="overall-canvas-download" class="btn btn-success bg-gradient me-2">画像を保存</a>`;
-            output_html_modal_html2canvas += `<button type="button" class="btn btn-secondary bg-gradient" data-bs-dismiss="modal">Close</button>`;
-            output_html_modal_html2canvas += `</div>`;
-            output_html_modal_html2canvas += `</div>`;
-            output_html_modal_html2canvas += `</div>`;
-            output_html_modal_html2canvas += `</div>`;
-
-            $('#modal-html2canvas-overall').html(output_html_modal_html2canvas);
-        });
-
-
-    output2()
-        .then(function () {
-            //console.log(daily.length / 40)
-
-            let output_html_modal_html2canvas = '';
-            //テーブル生成
-            let daily_canvas = [];
-            for (let j = 0; j < Math.ceil(daily.length / 40); j++) {
-                let daily_canvas_html = '';
-                daily_canvas_html += `<table class="table table-sm table-wiz rounded-0 mb-0">
-                <thead><tr class="align-middle">`;
-                daily_canvas_html += `<th scope="col" class="text-center" style="width:25%;">順位</th>`;
-                daily_canvas_html += `<th scope="col" class="text-center">ユーザー名</th>`;
-                daily_canvas_html += `<th scope="col" class="text-center" style="width:25%;">ポイント</th>`;
-                daily_canvas_html += `<th scope="col" class="d-none d-lg-table-cell text-center" style="width:20%;">平均時速</th>`;
-                daily_canvas_html += `</tr>`;
-                daily_canvas_html += `</thead>`;
-                daily_canvas_html += `<tbody>`;
-
-                for (let i = j * 40; i < daily.length && i < (j + 1) * 40; i++) {
-                    daily_canvas_html += `<tr class="align-middle small small-lg-rel">`;
-
-                    //桁合わせ
-                    const rank_padding = '_'.repeat(2 - String(daily[i].rank).length);
-
-                    daily_canvas_html += `<td scope="col" class="text-center fw-bold" style="width:25%;">${daily[i].day}日目 ${daily[i].rank <= 3 ? `<span class="fw-bold h5 img-data-rank-top3"><span class="opacity-0">${rank_padding}</span>${daily[i].rank}</span>` : `<span class="fw-bold h5"><span class="opacity-0">${rank_padding}</span>${daily[i].rank}</span>`}位</td>`;
-
-                    daily_canvas_html += `<td scope="col" class="text-center fw-bold" style="text-overflow: ellipsis; white-space: nowrap; overflow: hidden; max-width: 0;">${daily[i].userName}</td>`;
-
-                    //桁合わせ
-                    let point_padding = '_'.repeat(7 - String(daily[i].point).length) + ','.repeat(Math.floor((9 - String(Math.round(daily[i].avgSpeed)).length) / 3));
-                    daily_canvas_html += `<td scope="col" class="text-center fw-bold " style="width:25%;"><span class="opacity-0">${point_padding}</span>${daily[i].point.toLocaleString()} Pt</td>`;
-
-                    //桁合わせ
-                    point_padding = '_'.repeat(6 - String(Math.round(daily[i].avgSpeed)).length) + ','.repeat(Math.floor((6 - String(Math.round(daily[i].avgSpeed)).length) / 3));
-                    daily_canvas_html += `<td scope="col" class="d-none d-lg-table-cell text-center fw-bold" style="width:20%;"><span class="opacity-0">${point_padding}</span>${toThousandDecimal(Math.round(daily[i].avgSpeed * 100) / 100)} Pt/h</td>
-                    </tr>`;
-                };
-
-                daily_canvas_html += `</tbody>`;
-                daily_canvas_html += `</table>`;
-                daily_canvas.push(daily_canvas_html);
-            };
-
-            output_html_modal_html2canvas += `<div class="modal" id="modal-daily-table" tabindex="-1" aria-labelledby="modal-daily-tableLabel" aria-hidden="true">`;
-            output_html_modal_html2canvas += `<div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">`;
-
-            output_html_modal_html2canvas += `<div class="modal-content border-wiz bg-wiz text-white text-center">`;
-            output_html_modal_html2canvas += `<div class="modal-header border-wiz p-3 noselectable">`;
-            output_html_modal_html2canvas += `<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>`;
-            output_html_modal_html2canvas += `</div>`;
-            output_html_modal_html2canvas += `<div class="modal-body">`;
-            output_html_modal_html2canvas += `<div class="py-1 noselectable">時間が経っても画像化されない場合や処理が上手くいかなかった場合はウィンドウを再表示してください。</div>`;
-
-            output_html_modal_html2canvas += `<div class="loadingImg-daily my-2">`;
-            output_html_modal_html2canvas += `<div class="d-flex justify-content-center">`;
-            output_html_modal_html2canvas += `<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>`;
-            output_html_modal_html2canvas += `</div>`;
-            output_html_modal_html2canvas += `</div>`;
-
-            output_html_modal_html2canvas += `<div class="loadedImg-daily d-none">`;
-            output_html_modal_html2canvas += `<div class="my-2 py-2 fw-bold bg-film rounded text-dark noselectable">画像の生成が完了しました！</div>`;
-            for (let j = 0; j < Math.ceil(daily.length / 40); j++) {
-                output_html_modal_html2canvas += `<img id="daily-canvas-output" class="rounded border border-wiz img-fluid downloadImg my-1">`;
-            };
-            output_html_modal_html2canvas += `</div>`;
-            for (let j = 0; j < Math.ceil(daily.length / 40); j++) {
-                output_html_modal_html2canvas += `<div id="daily-canvas" class="my-1 noselectable">`;
-                output_html_modal_html2canvas += `<div class="w-100 py-2 bg-wiz">`;
-                //output_html_modal_html2canvas += `<img class="quiz-img-d d-block mx-auto" src="../img/logoImg/${cup_data[cup_data.length - eventId].data.eventImg}.png" style="height:3.5em;">`;
-                output_html_modal_html2canvas += `<img class="mx-auto bd-data-logoImg" src="../img/logoImg/${cup_data[cup_data.length - eventId].data.eventImg}.png" onselectstart="return false;" onmousedown="return false;" />`;
-                output_html_modal_html2canvas += `<br>`;
-                output_html_modal_html2canvas += `全体デイリーTOP10`;
-                output_html_modal_html2canvas += `</div>`;
-                output_html_modal_html2canvas += `${daily_canvas[j]}`;
-                output_html_modal_html2canvas += `<div class="w-100 bg-wiz py-1">`;
-                output_html_modal_html2canvas += `<span class="noselectable" style="">開催期間：${cup_data[cup_data.length - eventId].data.eventYear}年　${cup_data[cup_data.length - eventId].data.eventDate[0]}～${cup_data[cup_data.length - eventId].data.eventDate[1]}</span>`;
-                output_html_modal_html2canvas += `</div>`;
-                output_html_modal_html2canvas += `</div>`;
-            };
-            output_html_modal_html2canvas += `</div>`;
-            output_html_modal_html2canvas += `<div class="modal-footer noselectable border-wiz p-1">`;
-            //output_html_modal_html2canvas += `<a type="button" id="overall-canvas-download" class="btn btn-success bg-gradient me-2">画像を保存</a>`;
-            output_html_modal_html2canvas += `<button type="button" class="btn btn-secondary bg-gradient" data-bs-dismiss="modal">Close</button>`;
-            output_html_modal_html2canvas += `</div>`;
-            output_html_modal_html2canvas += `</div>`;
-            output_html_modal_html2canvas += `</div>`;
-            output_html_modal_html2canvas += `</div>`;
-
-            $('#modal-html2canvas-daily').html(output_html_modal_html2canvas);
-        });
+    output1();
+    output2();
 };

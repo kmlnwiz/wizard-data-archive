@@ -22,16 +22,19 @@ $(function () {
     };
     //console.log(page_id)
 
-    if (/^[0-9]{4}$/.test(page_id) === false) {
-        alert('不正なパラメータ');
-        location.href = `?id=${cup_data[0].data.eventYear}`;
+    // id は開催年（2013〜最新年）。未指定なら最新年、不正なら最新年へ移動
+    const latestYear = cup_data[0].data.eventYear;
+    if (page_id === null || page_id === '') {
+        eventYear = latestYear;
+    } else if (/^[0-9]{4}$/.test(page_id) && Number(page_id) >= 2013 && Number(page_id) <= latestYear) {
+        eventYear = Number(page_id);
     } else {
-
-        page_id !== null ? eventYear = escapeHtml(page_id) : eventYear = cup_data[0].data.eventYear;
-        $('.current-pg').html(`${eventYear}年開催`);
-
-        data_filter();
-    };
+        alert('不正なパラメータ');
+        location.replace(`?id=${latestYear}`);
+        return;
+    }
+    $('.current-pg').html(`${eventYear}年開催`);
+    data_filter();
 });
 
 $(function () {
@@ -42,6 +45,8 @@ $(function () {
         $('.Event_this_page').html(`魔道杯使用デッキ（${eventYear}年開催）`);
     };
 
+    // 不正な id で移動中のときは何もしない
+    if (typeof eventYear === 'undefined') return;
     page_title();
 });
 
@@ -94,33 +99,23 @@ function pagination() {
 };
 
 //フィルター
+// 開催年は最初に1回だけ求めておく（以前は年を切り替えるたびに全件を照合していた）
+let deckPrepared = false;
+const prepareDeckData = () => {
+    if (deckPrepared || typeof deck_data === 'undefined') return;
+    const yearById = new Map(cup_data.map((c) => [c.eventId, c.data.eventYear]));
+    deck_data.forEach((cup) => {
+        cup.eventYear = yearById.get(cup.eventId);
+        cup.data.forEach((deck) => {
+            // 未定義 alias に userName を代入
+            if (!('alias' in deck)) deck.alias = deck.userName;
+        });
+    });
+    deckPrepared = true;
+};
+
 data_filter = function () {
-    //デッキデータ
-    //未定義aliasにuserNameを代入
-    if (deck_data != undefined) {
-        deck_data.forEach((element) => {
-            element.data.forEach((define) => {
-                const check = 'alias' in define; {
-                    if (check) {} else {
-                        define.alias = define.userName;
-                    };
-                };
-            });
-        });
-
-        for (const i in deck_data) {
-            const cup = cup_data.find(function (value) {
-                return value.eventId === deck_data[i].eventId;
-            });
-            deck_data[i].eventYear = cup ? cup.data.eventYear : undefined;
-        };
-
-        /* 状況に応じて変更 */
-        deck_result = deck_data.filter(function (value) {
-            return value.eventYear == eventYear;
-        });
-        //console.log("デッキ", deck_result);
-    };
-
+    prepareDeckData();
+    deck_result = typeof deck_data === 'undefined' ? [] : deck_data.filter((cup) => cup.eventYear == eventYear);
     deck_output(deck_result);
 };

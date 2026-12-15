@@ -1,5 +1,5 @@
 /**
- * ページ内スクロール（フッターの ▲▼ ボタン・ページ内リンク・下部ページ送り）
+ * ページ内スクロール（ページ内リンク・下部ページ送り）
  *
  * 以前は端末（スマホ / タブレット / PC）ごとに同じ処理を3回書いていたが、
  * 違いはスクロール速度だけだったので1つにまとめた。
@@ -14,9 +14,6 @@ $(function () {
     // 上部に追従している要素の高さ（その分だけ手前で止める）
     const stickyOffset = () => ($('.search-sticky').length ? $('.search-sticky').outerHeight() : 0) + 8;
 
-    // フッターの ▲ ▼
-    $('#pg-scroll-top').on('click', () => scrollToY(0));
-    $('#pg-scroll-bottom').on('click', () => scrollToY(document.documentElement.scrollHeight));
 
     // ページ内リンク
     $(document).on('click', 'a[href^="#"]:not([data-bs-toggle])', function (e) {
