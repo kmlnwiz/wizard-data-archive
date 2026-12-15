@@ -168,13 +168,10 @@
             </div>
         </div>
     </div>
-    <div id="modal-html2canvas-overall"></div>
-    <div id="modal-html2canvas-daily"></div>
 
     <!-- JavaScript -->
     <script src="../js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
     <script src="../js/jquery-3.6.0.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.0.0-rc.5/dist/html2canvas.min.js"></script>
     <script src="../js/lodash.min.js"></script>
     <script src="../js/modern-screenshot.min.js"></script>
     <script src="../js/board-image.js"></script>
@@ -183,7 +180,6 @@
     <script src="../js/Deck.js"></script>
     <script src="../js/user_result.js"></script>
     <script src="../js/data-ready.js"></script>
-    <script src="../js/grade-calc.js"></script>
     <script src="../js/common.js"></script>
 
     <script src="../data/overall_data.js"></script>
@@ -202,106 +198,6 @@
         $(window).on('load', function () {
             $('#loader-bg').fadeOut();
         });
-    </script>
-    <script>
-        $(function () {
-            first_o = true;
-        });
-        //画像生成
-        function createImg_overall(num) {
-
-            if (first_o) {
-                $('.loadingImg-overall').removeClass('d-none');
-                $('.loadedImg-overall').addClass('d-none');
-                $("[id^='overall-canvas-']").removeClass('d-none');
-                $('#img-share-overall').addClass('disabled');
-
-                setTimeout(function () {
-                    let a = [],
-                        b = [];
-                    for (let i = 0; i < num; i++) {
-                        a[i] = document.querySelector('#overall-canvas-' + i);
-                        b[i] = document.querySelector('#overall-canvas-output-' + i);
-                    };
-                    console.log(a,b)
-                    //const download = document.querySelector('#overall-canvas-download');
-
-                    for (let i = 0; i < num; i++) {
-                        html2canvas(a[i], {
-                            backgroundColor: "rgba(30,0,0,0.9)",
-                            scrollX: 0,
-                            scrollY: 0,
-                            allowTaint: true,
-                            proxy: true,
-                            useCORS: true,
-                            logging: false,
-                        }).then(canvas => {
-                            b[i].src = canvas.toDataURL();
-                            //download.href = canvas.toDataURL("image/png");
-                            //download.download = "result-overall.png";
-                        });
-                    };
-
-                    $('.loadingImg-overall').addClass('d-none');
-                    $('.loadedImg-overall').removeClass('d-none');
-                    for (let i = 0; i < num; i++) {
-                    $(`#overall-canvas-${i}`).addClass('d-none');
-                    };
-                    $('#img-share-overall').removeClass('disabled');
-                }, 1000)
-                //first_o = false;
-            };
-        };
-    </script>
-    <script>
-        $(function () {
-            first_d = true;
-        });
-        //画像生成
-        function createImg_daily(num) {
-
-            if (first_o) {
-                $('.loadingImg-daily').removeClass('d-none');
-                $('.loadedImg-daily').addClass('d-none');
-                $("[id^='daily-canvas-']").removeClass('d-none');
-                $('#img-share-daily').addClass('disabled');
-
-                setTimeout(function () {
-                    let a = [],
-                        b = [];
-                    for (let i = 0; i < num; i++) {
-                        a[i] = document.querySelector('#daily-canvas-' + i);
-                        b[i] = document.querySelector('#daily-canvas-output-' + i);
-                    };
-                    console.log(a,b)
-                    //const download = document.querySelector('#daily-canvas-download');
-
-                    for (let i = 0; i < num; i++) {
-                        html2canvas(a[i], {
-                            backgroundColor: "rgba(30,0,0,0.9)",
-                            scrollX: 0,
-                            scrollY: 0,
-                            allowTaint: true,
-                            proxy: true,
-                            useCORS: true,
-                            logging: false,
-                        }).then(canvas => {
-                            b[i].src = canvas.toDataURL();
-                            //download.href = canvas.toDataURL("image/png");
-                            //download.download = "result-daily.png";
-                        });
-                    };
-
-                    $('.loadingImg-daily').addClass('d-none');
-                    $('.loadedImg-daily').removeClass('d-none');
-                    for (let i = 0; i < num; i++) {
-                    $(`#daily-canvas-${i}`).addClass('d-none');
-                    };
-                    $('#img-share-daily').removeClass('disabled');
-                }, 1000)
-                //first_d = false;
-            };
-        };
     </script>
     <!-- JavaScript -->
 

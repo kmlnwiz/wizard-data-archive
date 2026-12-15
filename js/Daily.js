@@ -1,7 +1,11 @@
 //デイリーを出力するスクリプト
 
 //ボード出力
-daily_data_output = function (array) {
+/**
+ * ボードの HTML（一覧・詳細モーダル）を作る
+ * 画面への表示と、画像出力用に画面外で組み立てる処理の両方で使う
+ */
+daily_board_build = function (array) {
     let output_html = '';
     let output_html_modal = '';
     let output_count = 0;
@@ -196,7 +200,12 @@ daily_data_output = function (array) {
     };
 
 
-    //Daily_Areaクラスにボードを出力
-    $('.Daily_Area').html(output_html).data('rows', array);
-    $('.Modal_Area_Daily').html(output_html_modal);
+    return { html: output_html, modal: output_html_modal };
+};
+
+//ボード出力（画面に表示）
+daily_data_output = function (array) {
+    const board = daily_board_build(array);
+    $('.Daily_Area').html(board.html).data('rows', array);
+    $('.Modal_Area_Daily').html(board.modal);
 };

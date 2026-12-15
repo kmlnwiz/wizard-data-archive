@@ -26,7 +26,6 @@ $(function () {
     overall_page = 1;
     daily_page = 1;
     load_first = true;
-    unit = [50, 50]; //画像化・1枚あたりのデータ数
 
     //データ準備
     overall_data_arrange_ready();
@@ -192,7 +191,7 @@ function info() {
     output_html += `<table class="table table-sm">`;
     output_html += `<thead>`;
     output_html += `<tr>`;
-    output_html += `<th colspan="4" class="text-center">魔道杯成績（総合）<button type="button" class="btn btn-primary btn-sm ms-3 d-none htmlcanvas_button" onclick="html_canvas()" data-bs-toggle="modal" data-bs-target="#resultimg_o"><i class="bi bi-image"></i></button></th>`;
+    output_html += `<th colspan="4" class="text-center">魔道杯成績（総合）</th>`;
     output_html += `</tr>`;
     output_html += `</thead>`;
     output_html += `<tbody>`;
@@ -296,7 +295,7 @@ function info() {
         };
         output_html += `</div>`;
 
-        output_html += `<button class="btn btn-primary bg-gradient w-100 mt-1" data-bs-toggle="modal" data-bs-target="#modal-overall-table" onClick="createImg_overall(${Math.ceil(od_user[0].BoardCount['total'] / unit[0])})">総合ボード成績　画像化</button>`;
+        output_html += user_image_button('overall', '総合ボード成績');
 
     } else {
         output_html += `<tr class="align-middle">`;
@@ -315,7 +314,7 @@ function info() {
     output_html += `<table class="table table-sm">`;
     output_html += `<thead>`;
     output_html += `<tr>`;
-    output_html += `<th colspan="4" class="text-center">魔道杯成績（デイリー）<button type="button" class="btn btn-primary btn-sm ms-3 d-none" onclick="html_canvas()" data-bs-toggle="modal" data-bs-target="#resultimg_d"><i class="bi bi-image"></i></button></th>`;
+    output_html += `<th colspan="4" class="text-center">魔道杯成績（デイリー）</th>`;
     output_html += `</tr>`;
     output_html += `</thead>`;
     output_html += `<tbody>`;
@@ -386,7 +385,7 @@ function info() {
 
         output_html += `</div>`;
 
-        output_html += `<button class="btn btn-primary bg-gradient w-100 mt-1" data-bs-toggle="modal" data-bs-target="#modal-daily-table" onClick="createImg_daily(${Math.ceil(dd_user[0].BoardCount / unit[1])})">全体デイリー成績　画像化</button>`;
+        output_html += user_image_button('daily', '全体デイリー成績');
 
     } else {
         output_html += `<tr class="align-middle">`;
@@ -405,21 +404,7 @@ function info() {
 
 }
 
-/*function html_canvas() {
 
-    $('#o_img_output').html('');
-    $('#d_img_output').html('');
-
-    (async () => {
-        o_img_output.appendChild(await html2canvas(o_img));
-    })();
-
-    (async () => {
-        d_img_output.appendChild(await html2canvas(d_img));
-    })();
-};
-$('.htmlcanvas_button').on("click", html_canvas);
-$('.htmlcanvas_button').on("click", html_canvas);*/
 
 //フィルター
 data_filter = function () {
@@ -503,246 +488,30 @@ data_filter = function () {
     daily_data_output(daily);
 };
 
-$(function () {
+/* ================= 個人成績の画像化 =================
+ * 総合ボード・全体デイリーと同じボード形式（10件 × 5列）で、50件ごとに1枚の画像にする。
+ * 画像化の処理は board-image.js（BoardImage.exportRows）に共通化している。
+ */
+function user_image_button(kind, label) {
+    return `<div class="d-flex flex-wrap align-items-center gap-2 mt-1">`
+        + `<button type="button" class="btn btn-primary bg-gradient flex-fill js-user-board-image" data-kind="${kind}"><i class="bi bi-image me-1"></i>${label}　画像化</button>`
+        + `<div class="form-check mb-0"><input class="form-check-input" type="checkbox" id="image_order_${kind}"><label class="form-check-label small" for="image_order_${kind}">順位が高い順</label></div>`
+        + `</div>`;
+};
 
-    let output_html_modal_html2canvas = '';
-    let overall_canvas = [];
-    let overallDataCanvas = _.cloneDeep(overallDataArray);
-    overallDataCanvasRankOrder = _.cloneDeep(overallDataArray);
-    overallDataCanvasRankOrder = _(overallDataCanvasRankOrder)
-        .orderBy(['rank', 'eventId'],
-            ['asc', 'asc'])
-        .value();
+$(document).on('click', '.js-user-board-image', function () {
+    const isOverall = $(this).data('kind') === 'overall';
+    const source = isOverall ? overallDataArray : dailyDataArray;
+    const rows = $(`#image_order_${$(this).data('kind')}`).prop('checked')
+        ? _.orderBy(source, isOverall ? ['rank', 'eventId'] : ['rank', 'eventId', 'day'], ['asc', 'asc', 'asc'])
+        : source;
+    const name = _.unescape(user_param);
 
-    table_ready_overall = function (array) {
-
-
-        for (let j = 0; j < Math.ceil(array.length / unit[0]); j++) {
-            let overall_canvas_html = '';
-            overall_canvas_html += `<table class="table table-sm table-wiz rounded-0 mb-0">`;
-            overall_canvas_html += `<thead>`;
-            overall_canvas_html += `<tr class="align-middle">`;
-            overall_canvas_html += `<th scope="col" class="text-center" style="width:20%;">開催年月</th>`;
-            overall_canvas_html += `<th scope="col" class="text-center">魔道杯</th>`;
-            overall_canvas_html += `<th scope="col" class="text-center" style="width:25%;">順位</th>`;
-            overall_canvas_html += `<th scope="col" class="text-center" style="width:25%;">ポイント</th>`;
-            overall_canvas_html += `</tr>`;
-            overall_canvas_html += `</thead>`;
-            overall_canvas_html += `<tbody>`;
-
-            for (let i = j * unit[0]; i < array.length && i < (j + 1) * unit[0]; i++) {
-                overall_canvas_html += `<tr class="align-middle small small-lg-rel">`;
-                overall_canvas_html += `<td scope="col" class="text-center fw-bold" style="width:10%;">${array[i].eventYear}/${array[i].eventImg.slice(2, 4)}</td>`;
-                overall_canvas_html += `<td scope="col" class="text-center fw-bold small-5" style="text-overflow: ellipsis; white-space: nowrap; overflow: hidden; max-width: 0;"><img class="quiz-img-o" src="../img/logoImg/${array[i].eventImg}.png" style="height:3.5em;"></td>`;
-
-                //桁合わせ
-                const rank_padding = '_'.repeat(2 - String(array[i].rank).length);
-
-                overall_canvas_html += `<td scope="col" class="text-center fw-bold" style="width:25%;">総合 ${array[i].rank <= 10 ? `<span class="fw-bold h5 img-data-rank-top10"><span class="opacity-0">${rank_padding}</span>${array[i].rank}</span>` : `<span class="fw-bold h5"><span class="opacity-0">${rank_padding}</span>${array[i].rank}</span>`}位</td>`;
-
-                //桁合わせ
-                let point_padding = '_'.repeat(8 - String(array[i].point).length) + ','.repeat(Math.floor((9 - String(array[i].point).length) / 3));
-                overall_canvas_html += `<td scope="col" class="text-center fw-bold" style="width:25%;"><span class="opacity-0">${point_padding}</span>${array[i].point.toLocaleString()} Pt</td>`;
-                overall_canvas_html += `</tr>`;
-            };
-
-            overall_canvas_html += `</tbody>`;
-            overall_canvas_html += `</table>`;
-            overall_canvas.push(overall_canvas_html);
-        };
-    };
-
-    if ($('#canvas_overall_rankorder').prop('checked')) {
-        table_ready_overall(overallDataCanvasRankOrder);
-    } else {
-        table_ready_overall(overallDataCanvas);
-    };
-
-    output_html_modal_html2canvas += `<div class="modal" id="modal-overall-table" tabindex="-1" aria-labelledby="modal-overall-tableLabel" aria-hidden="true">`;
-    output_html_modal_html2canvas += `<div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">`;
-
-    output_html_modal_html2canvas += `<div class="modal-content border-wiz bg-wiz text-white text-center">`;
-    output_html_modal_html2canvas += `<div class="modal-header border-wiz p-3 noselectable">`;
-    output_html_modal_html2canvas += `<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>`;
-    output_html_modal_html2canvas += `</div>`;
-    output_html_modal_html2canvas += `<div class="modal-body">`;
-    output_html_modal_html2canvas += `<div class="py-1 noselectable">時間が経っても画像化されない場合や処理が上手くいかなかった場合はウィンドウを再表示してください。<br>${unit[0]}件以上の場合は複数枚に分割されます。</div>`;
-
-    output_html_modal_html2canvas += `<div class="my-2 text-start">`;
-    output_html_modal_html2canvas += `<div class="form-check">`;
-    output_html_modal_html2canvas += `<input class="form-check-input" type="checkbox" value="" id="canvas_overall_rankorder">`;
-    output_html_modal_html2canvas += `<label class="form-check-label" for="canvas_overall_rankorder">順位が高い順に並べ替える</label>`;
-    output_html_modal_html2canvas += `</div>`;
-    output_html_modal_html2canvas += `</div>`;
-
-    output_html_modal_html2canvas += `<div class="loadingImg-overall my-2">`;
-    output_html_modal_html2canvas += `<div class="d-flex justify-content-center">`;
-    output_html_modal_html2canvas += `<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>`;
-    output_html_modal_html2canvas += `</div>`;
-    output_html_modal_html2canvas += `</div>
-
-      <div class="loadedImg-overall d-none">`;
-    output_html_modal_html2canvas += `<div class="my-2 py-2 fw-bold bg-film rounded text-dark noselectable">画像の生成が完了しました！</div>`;
-    for (let j = 0; j < Math.ceil(overallDataCanvas.length / unit[0]); j++) {
-        output_html_modal_html2canvas += `<img id="overall-canvas-output-${j}" class="rounded border border-wiz img-fluid downloadImg my-1">`;
-    };
-    output_html_modal_html2canvas += `</div>`;
-    for (let j = 0; j < Math.ceil(overallDataCanvas.length / unit[0]); j++) {
-        output_html_modal_html2canvas += `<div id="overall-canvas-${j}" class="my-1 noselectable"><div class="w-100 py-2 bg-wiz">`;
-        output_html_modal_html2canvas += `<span class="h5 fw-bold">${user_param}</span> さんの総合ボード成績`;
-        output_html_modal_html2canvas += `<div class="d-inline-block text-end small px-2 w-100 bg-wiz">全${overallDataCanvas.length}件（${j + 1}/${Math.ceil(overallDataCanvas.length / unit[0])}）</div>`;
-        output_html_modal_html2canvas += `</div>`;
-
-        output_html_modal_html2canvas += `<div id="table_ready_overall_${j}"></div><div class="w-100 bg-wiz py-1 d-none">`;
-        output_html_modal_html2canvas += `<span class="small-5 noselectable" style="text-overflow: ellipsis; white-space: nowrap; overflow: hidden; max-width: 0;">使用している画像・その他の知的財産は株式会社コロプラに帰属します。</span>`;
-        output_html_modal_html2canvas += `</div></div>`;
-    };
-    output_html_modal_html2canvas += `</div>`;
-    output_html_modal_html2canvas += `<div class="modal-footer noselectable border-wiz p-1">`;
-    output_html_modal_html2canvas += `${navigator.share && 1 == 2 ? `<button type="button" id="img-share-daily" class="btn btn-success bg-gradient me-2">共有</button>` : ''}`;
-    output_html_modal_html2canvas += `<button type="button" class="btn btn-secondary bg-gradient" data-bs-dismiss="modal">Close</button>`;
-    output_html_modal_html2canvas += `</div>`;
-    output_html_modal_html2canvas += `</div>`;
-    output_html_modal_html2canvas += `</div>`;
-    output_html_modal_html2canvas += `</div>`;
-
-    $('#modal-html2canvas-overall').html(output_html_modal_html2canvas);
-    for (let j = 0; j < Math.ceil(overallDataCanvas.length / unit[0]); j++) {
-        $(`#table_ready_overall_${j}`).html(overall_canvas[j]);
-    };
-
-
-    output_html_modal_html2canvas = '';
-    let daily_canvas = [];
-    let dailyDataCanvas = _.cloneDeep(dailyDataArray);
-    dailyDataCanvasRankOrder = _.cloneDeep(dailyDataArray);
-    dailyDataCanvasRankOrder = _(dailyDataCanvasRankOrder)
-        .orderBy(['rank', 'eventId', 'day'],
-            ['asc', 'asc', 'asc'])
-        .value();
-
-    table_ready_daily = function (array) {
-        for (let j = 0; j < Math.ceil(array.length / unit[1]); j++) {
-            let daily_canvas_html = '';
-            daily_canvas_html += `<table class="table table-sm table-wiz rounded-0 mb-0">`;
-            daily_canvas_html += `<thead>`;
-            daily_canvas_html += `<tr class="align-middle">`;
-            daily_canvas_html += `<th scope="col" class="text-center" style="width:20%;">開催年月</th>`;
-            daily_canvas_html += `<th scope="col" class="text-center">魔道杯</th>`;
-            daily_canvas_html += `<th scope="col" class="text-center" style="width:25%;">順位</th>`;
-            daily_canvas_html += `<th scope="col" class="text-center" style="width:25%;">ポイント</th>`;
-            daily_canvas_html += `<thead>`;
-            daily_canvas_html += `</tr>`;
-            daily_canvas_html += `</thead>`;
-            daily_canvas_html += `<tbody>`;
-
-            for (let i = j * unit[1]; i < array.length && i < (j + 1) * unit[1]; i++) {
-                daily_canvas_html += `<tr class="align-middle small small-lg-rel">`;
-                daily_canvas_html += `<td scope="col" class="text-center fw-bold" style="width:10%;">${array[i].eventYear}/${array[i].eventImg.slice(2, 4)}</td>`;
-                daily_canvas_html += `<td scope="col" class="text-center fw-bold small-5" style="text-overflow: ellipsis; white-space: nowrap; overflow: hidden; max-width: 0;"><img class="quiz-img-d" src="../img/logoImg/${array[i].eventImg}.png" style="height:3.5em;"></td>`;
-
-                //桁合わせ
-                const rank_padding = '_'.repeat(2 - String(array[i].rank).length);
-
-                daily_canvas_html += `<td scope="col" class="text-center fw-bold" style="width:25%;">${array[i].day}日目 ${array[i].rank <= 3 ? `<span class="fw-bold h5 img-data-rank-top3"><span class="opacity-0">${rank_padding}</span>${array[i].rank}</span>` : `<span class="fw-bold h5"><span class="opacity-0">${rank_padding}</span>${array[i].rank}</span>`}位</td>`;
-
-                //桁合わせ
-                let point_padding = '_'.repeat(7 - String(array[i].point).length) + ','.repeat(Math.floor((9 - String(array[i].point).length) / 3));
-                daily_canvas_html += `<td scope="col" class="text-center fw-bold" style="width:25%;"><span class="opacity-0">${point_padding}</span>${array[i].point.toLocaleString()} Pt</td>`;
-                daily_canvas_html += `</tr>`;
-            };
-
-            daily_canvas_html += `</tbody>
-        </table>`;
-            daily_canvas.push(daily_canvas_html);
-        };
-    };
-
-    if ($('#canvas_daily_rankorder').prop('checked')) {
-        table_ready_daily(dailyDataCanvasRankOrder);
-    } else {
-        table_ready_daily(dailyDataCanvas);
-    };
-
-    output_html_modal_html2canvas += `<div class="modal" id="modal-daily-table" tabindex="-1" aria-labelledby="modal-daily-tableLabel" aria-hidden="true">`;
-    output_html_modal_html2canvas += `<div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">`;
-
-    output_html_modal_html2canvas += `<div class="modal-content border-wiz bg-wiz text-white text-center">`;
-    output_html_modal_html2canvas += `<div class="modal-header border-wiz p-3 noselectable">`;
-    output_html_modal_html2canvas += `<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>`;
-    output_html_modal_html2canvas += `</div>`;
-    output_html_modal_html2canvas += `<div class="modal-body">`;
-    output_html_modal_html2canvas += `<div class="py-1 noselectable">時間が経っても画像化されない場合や処理が上手くいかなかった場合はウィンドウを再表示してください。<br>${unit[1]}件以上の場合は複数枚に分割されます。</div>`;
-
-    output_html_modal_html2canvas += `<div class="my-2 text-start">`;
-    output_html_modal_html2canvas += `<div class="form-check">`;
-    output_html_modal_html2canvas += `<input class="form-check-input" type="checkbox" value="" id="canvas_daily_rankorder"">
-      <label class="form-check-label" for="canvas_daily_rankorder">順位が高い順に並べ替える</label>`;
-    output_html_modal_html2canvas += `</div>`;
-    output_html_modal_html2canvas += `</div>`;
-
-    output_html_modal_html2canvas += `<div class="loadingImg-daily my-2">`;
-    output_html_modal_html2canvas += `<div class="d-flex justify-content-center">`;
-    output_html_modal_html2canvas += `<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span>`;
-    output_html_modal_html2canvas += `</div>`;
-    output_html_modal_html2canvas += `</div>`;
-    output_html_modal_html2canvas += `</div>`;
-
-    output_html_modal_html2canvas += `<div class="loadedImg-daily d-none">`;
-    output_html_modal_html2canvas += `<div class="my-2 py-2 fw-bold bg-film rounded text-dark noselectable">画像の生成が完了しました！</div>`;
-    for (let j = 0; j < Math.ceil(dailyDataCanvas.length / unit[1]); j++) {
-        output_html_modal_html2canvas += `<img id="daily-canvas-output-${j}" class="rounded border border-wiz img-fluid downloadImg my-1">`;
-    };
-    output_html_modal_html2canvas += `</div>`;
-    for (let j = 0; j < Math.ceil(dailyDataCanvas.length / unit[1]); j++) {
-        output_html_modal_html2canvas += `<div id="daily-canvas-${j}" class="my-1 noselectable"><div class="w-100 py-2 bg-wiz">`;
-        output_html_modal_html2canvas += `<span class="h5 fw-bold">${user_param}</span> さんの全体デイリー成績`;
-        output_html_modal_html2canvas += `<div class="d-inline-block text-end small px-2 w-100 bg-wiz">全${dailyDataCanvas.length}件（${j + 1}/${Math.ceil(dailyDataCanvas.length / unit[1])}）</div>`;
-        output_html_modal_html2canvas += `</div>`;
-        output_html_modal_html2canvas += `<div id="table_ready_daily_${j}"></div>`;
-        output_html_modal_html2canvas += `<div class="w-100 bg-wiz py-1 d-none">`;
-        output_html_modal_html2canvas += `<span class="small-5 noselectable" style="text-overflow: ellipsis; white-space: nowrap; overflow: hidden; max-width: 0;">使用している画像・その他の知的財産は株式会社コロプラに帰属します。</span>`;
-        output_html_modal_html2canvas += `</div>`;
-        output_html_modal_html2canvas += `</div>`;
-    };
-    output_html_modal_html2canvas += `</div>`;
-    output_html_modal_html2canvas += `<div class="modal-footer noselectable border-wiz p-1">`;
-    output_html_modal_html2canvas += `${navigator.share && 1 == 2 ? `<button type="button" id="img-share-daily" class="btn btn-success bg-gradient me-2">共有</button>` : ''}`;
-    output_html_modal_html2canvas += `<button type="button" class="btn btn-secondary bg-gradient" data-bs-dismiss="modal">Close</button>`;
-    output_html_modal_html2canvas += `</div>`;
-    output_html_modal_html2canvas += `</div>`;
-    output_html_modal_html2canvas += `</div>`;
-    output_html_modal_html2canvas += `</div>`;
-
-    $('#modal-html2canvas-daily').html(output_html_modal_html2canvas);
-    for (let j = 0; j < Math.ceil(dailyDataCanvas.length / unit[1]); j++) {
-        $(`#table_ready_daily_${j}`).html(daily_canvas[j]);
-    };
-
-
-    $('#canvas_overall_rankorder').on('click', function () {
-        overall_canvas = [];
-        if ($('#canvas_overall_rankorder').prop('checked')) {
-            table_ready_overall(overallDataCanvasRankOrder);
-        } else {
-            table_ready_overall(overallDataCanvas);
-        };
-        for (let j = 0; j < Math.ceil(overallDataCanvas.length / unit[0]); j++) {
-            $(`#table_ready_overall_${j}`).html(overall_canvas[j]);
-        };
-        createImg_overall(Math.ceil(od_user[0].BoardCount['total'] / unit[0]));
-    });
-
-    $('#canvas_daily_rankorder').on('click', function () {
-        daily_canvas = [];
-        if ($('#canvas_daily_rankorder').prop('checked')) {
-            table_ready_daily(dailyDataCanvasRankOrder);
-        } else {
-            table_ready_daily(dailyDataCanvas);
-        };
-        for (let j = 0; j < Math.ceil(dailyDataCanvas.length / unit[1]); j++) {
-            $(`#table_ready_daily_${j}`).html(daily_canvas[j]);
-        };
-        createImg_daily(Math.ceil(dd_user[0].BoardCount / unit[1]));
+    BoardImage.exportRows({
+        rows,
+        build: isOverall ? overall_board_build : daily_board_build,
+        title: `${name} さんの${isOverall ? '総合ボード' : '全体デイリー'}成績`,
+        icon: rows.length ? rows[0].img : '',
+        filename: `${isOverall ? 'overall' : 'daily'}_${name}`,
     });
 });

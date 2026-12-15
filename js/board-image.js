@@ -114,7 +114,12 @@ const BoardImage = (() => {
         return `<div class="board-export-name">${fallback}</div>`;
     };
 
-    const buildStage = ($area) => {
+    /**
+     * 画像化用の舞台を組む
+     * @param {jQuery} $area  ボード（.row > .d-flex.flex-column が10件ずつの列）を含む要素
+     * @param {string} [titleHtml] 見出し（省略時は表示中のデータから自動で作る）
+     */
+    const buildStage = ($area, titleHtml) => {
         const rows = $area.data('rows') || [];
         const heading = $area.find('.heading-bar').first().clone().children().remove().end().text().trim();
         const $groups = $area.find('.row > .d-flex.flex-column');
@@ -122,7 +127,7 @@ const BoardImage = (() => {
 
         const $stage = $(`
             <div class="board-export" style="width:${columns * COLUMN_WIDTH + 24}px">
-                <div class="board-export-title">${buildTitle(rows, heading)}</div>
+                <div class="board-export-title">${titleHtml || buildTitle(rows, heading)}</div>
                 <div class="board-export-grid" style="grid-template-columns:repeat(${columns}, 1fr)"></div>
                 <div class="board-export-footer">魔道杯データ</div>
             </div>`);
@@ -153,15 +158,15 @@ const BoardImage = (() => {
                             <div class="modal-body text-center p-2">
                                 <div class="board-image-loading py-5">
                                     <div class="spinner-border text-light mb-2" role="status"></div>
-                                    <div>画像を作成しています…</div>
+                                    <div>画像を作成しています… <span class="board-image-progress"></span></div>
                                 </div>
                                 <div class="board-image-error alert alert-danger d-none mb-0"></div>
-                                <img class="board-image-result img-fluid d-none rounded border border-wiz" alt="ボード画像">
+                                <div class="board-image-results d-none"></div>
                                 <div class="board-image-hint small mt-2 d-none">スマホは画像を長押しして保存することもできます。</div>
                             </div>
                             <div class="modal-footer border-wiz p-2 justify-content-center">
                                 <button type="button" class="btn btn-outline-light board-image-share d-none"><i class="bi bi-share me-1"></i>共有</button>
-                                <a class="btn btn-success bg-gradient board-image-download disabled" download><i class="bi bi-download me-1"></i>保存</a>
+                                <button type="button" class="btn btn-success bg-gradient board-image-download" disabled><i class="bi bi-download me-1"></i><span>保存</span></button>
                             </div>
                         </div>
                     </div>
@@ -174,9 +179,10 @@ const BoardImage = (() => {
     const setModalState = ($modal, state, payload) => {
         $modal.find('.board-image-loading').toggleClass('d-none', state !== 'loading');
         $modal.find('.board-image-error').toggleClass('d-none', state !== 'error').text(state === 'error' ? payload : '');
-        $modal.find('.board-image-result, .board-image-hint').toggleClass('d-none', state !== 'done');
-        $modal.find('.board-image-download').toggleClass('disabled', state !== 'done');
+        $modal.find('.board-image-results, .board-image-hint').toggleClass('d-none', state !== 'done');
+        $modal.find('.board-image-download').prop('disabled', state !== 'done');
         $modal.find('.board-image-share').addClass('d-none');
+        if (state === 'loading') $modal.find('.board-image-results').empty();
     };
 
     const dataUrlToFile = async (dataUrl, filename) => {
@@ -184,54 +190,123 @@ const BoardImage = (() => {
         return new File([blob], filename, { type: 'image/png' });
     };
 
+    const download = (dataUrl, filename) => {
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    };
+
     /* ---------- 出力 ---------- */
+
+    const capture = async ($stage) => modernScreenshot.domToPng($stage[0], {
+        scale: 2,
+        fetchFn,
+        font: { cssText: await getFontCss() },
+        fetch: { placeholderImage: FALLBACK_IMAGE },
+        // ボタン類は画像に含めない
+        filter: (node) => !(node.classList && node.classList.contains('board-image-btn')),
+    });
 
     let busy = false;
 
-    const exportBoard = async (areaSelector) => {
-        if (busy) return;
-        const $area = $(areaSelector);
-        if (!$area.find('.board-data').length) return;
-
+    /**
+     * 複数枚の画像を作ってモーダルに表示する
+     * @param {Array<{$area: jQuery, title?: string, filename: string}>} jobs 1枚ごとの設定
+     */
+    const run = async (jobs) => {
+        if (busy || !jobs.length) return;
         busy = true;
         const modalEl = getModal();
         const $modal = $(modalEl);
         setModalState($modal, 'loading');
         bootstrap.Modal.getOrCreateInstance(modalEl).show();
 
-        const $stage = buildStage($area).appendTo('body');
+        const results = [];
         try {
-            const dataUrl = await modernScreenshot.domToPng($stage[0], {
-                scale: 2,
-                fetchFn,
-                font: { cssText: await getFontCss() },
-                fetch: { placeholderImage: FALLBACK_IMAGE },
-                // ボタン類は画像に含めない
-                filter: (node) => !(node.classList && node.classList.contains('board-image-btn')),
+            for (const [i, job] of jobs.entries()) {
+                $modal.find('.board-image-progress').text(jobs.length > 1 ? `（${i + 1} / ${jobs.length}）` : '');
+                const $stage = buildStage(job.$area, job.title).appendTo('body');
+                try {
+                    results.push({ dataUrl: await capture($stage), filename: job.filename });
+                } finally {
+                    $stage.remove();
+                }
+            }
+
+            // 結果を表示（複数枚なら番号付きで並べ、1枚ずつ保存もできる）
+            const $results = $modal.find('.board-image-results');
+            results.forEach((r, i) => {
+                const $fig = $('<figure class="mb-3">');
+                if (results.length > 1) {
+                    $fig.append(`<figcaption class="small mb-1">${i + 1} / ${results.length}</figcaption>`);
+                }
+                $fig.append($('<img class="img-fluid rounded border border-wiz" alt="ボード画像">').attr('src', r.dataUrl));
+                if (results.length > 1) {
+                    $('<button type="button" class="btn btn-sm btn-outline-light mt-1"><i class="bi bi-download me-1"></i>この画像を保存</button>')
+                        .on('click', () => download(r.dataUrl, r.filename))
+                        .appendTo($fig);
+                }
+                $results.append($fig);
             });
-
-            const rows = $area.data('rows') || [];
-            const ids = _.uniq(rows.map((r) => r.eventId));
-            const filename = `${ids.length === 1 ? `cup${ids[0]}_` : ''}${areaSelector.replace(/\W/g, '').toLowerCase()}.png`;
-
-            $modal.find('.board-image-result').attr('src', dataUrl);
-            $modal.find('.board-image-download').attr({ href: dataUrl, download: filename });
+            $modal.find('.board-image-download span').text(results.length > 1 ? `すべて保存（${results.length}枚）` : '保存');
+            $modal.find('.board-image-download').off('click').on('click', () => {
+                results.forEach((r, i) => setTimeout(() => download(r.dataUrl, r.filename), i * 400));
+            });
             setModalState($modal, 'done');
 
             // 共有に対応した端末（主にスマホ）は共有ボタンも出す
-            const file = await dataUrlToFile(dataUrl, filename);
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            const files = await Promise.all(results.map((r) => dataUrlToFile(r.dataUrl, r.filename)));
+            if (navigator.canShare && navigator.canShare({ files })) {
                 $modal.find('.board-image-share').removeClass('d-none').off('click').on('click', () => {
-                    navigator.share({ files: [file] }).catch(() => {});
+                    navigator.share({ files }).catch(() => {});
                 });
             }
         } catch (e) {
             console.error(e);
             setModalState($modal, 'error', '画像の作成に失敗しました。時間をおいて再度お試しください。');
         } finally {
-            $stage.remove();
             busy = false;
         }
+    };
+
+    /** 画面に表示中のボードを1枚の画像にする */
+    const exportBoard = (areaSelector) => {
+        const $area = $(areaSelector);
+        if (!$area.find('.board-data').length) return;
+        const rows = $area.data('rows') || [];
+        const ids = _.uniq(rows.map((r) => r.eventId));
+        const filename = `${ids.length === 1 ? `cup${ids[0]}_` : ''}${areaSelector.replace(/\W/g, '').toLowerCase()}.png`;
+        return run([{ $area, filename }]);
+    };
+
+    /**
+     * 任意のデータを 50件（10件 × 5列）ずつの画像にする（個人成績など）
+     * @param {object}   opts
+     * @param {Array}    opts.rows     ボードに並べるデータ
+     * @param {Function} opts.build    ボードの HTML を作る関数（overall_board_build など）
+     * @param {string}   opts.title    見出し
+     * @param {string}   [opts.icon]   見出しに付けるカード画像のID
+     * @param {string}   opts.filename ファイル名（拡張子なし）
+     */
+    const exportRows = ({ rows, build, title, icon, filename }) => {
+        const perImage = ROWS_PER_COLUMN * MAX_COLUMNS;
+        const chunks = _.chunk(rows, perImage);
+        const jobs = chunks.map((chunk, i) => {
+            const $area = $('<div>').html(build(chunk).html).data('rows', chunk);
+            const from = i * perImage + 1;
+            const to = from + chunk.length - 1;
+            const titleHtml = `
+                ${icon ? `<img src="https://i-cf.quiz.colopl.jp/img/card/small/${icon}_0.png" alt="" class="board-export-icon">` : ''}
+                <div>
+                    <div class="board-export-sub">全${rows.length}件中 ${from}〜${to}件目${chunks.length > 1 ? `（${i + 1}/${chunks.length}枚目）` : ''}</div>
+                    <div class="board-export-name">${_.escape(title)}</div>
+                </div>`;
+            return { $area, title: titleHtml, filename: `${filename}${chunks.length > 1 ? `_${i + 1}` : ''}.png` };
+        });
+        return run(jobs);
     };
 
     // 出力ボタン（ボードは何度も再描画されるのでイベント委譲）
@@ -241,5 +316,5 @@ const BoardImage = (() => {
         exportBoard($(this).data('board-image'));
     });
 
-    return { export: exportBoard, loadImage };
+    return { export: exportBoard, exportRows, loadImage };
 })();

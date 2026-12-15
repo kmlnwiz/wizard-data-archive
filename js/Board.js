@@ -1,7 +1,11 @@
 //ボードを出力するスクリプト
 
 //ボード出力
-overall_data_output = function (array) {
+/**
+ * ボードの HTML（一覧・詳細モーダル）を作る
+ * 画面への表示と、画像出力用に画面外で組み立てる処理の両方で使う
+ */
+overall_board_build = function (array) {
     let output_html = '';
     let output_html_modal = '';
     let output_count = 0;
@@ -215,7 +219,12 @@ overall_data_output = function (array) {
     };
 
 
-    //Board_Areaクラスにボードを出力
-    $('.Board_Area').html(output_html).data('rows', array);
-    $('.Modal_Area_Overall').html(output_html_modal);
+    return { html: output_html, modal: output_html_modal };
+};
+
+//ボード出力（画面に表示）
+overall_data_output = function (array) {
+    const board = overall_board_build(array);
+    $('.Board_Area').html(board.html).data('rows', array);
+    $('.Modal_Area_Overall').html(board.modal);
 };
