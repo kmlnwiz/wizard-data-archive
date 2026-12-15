@@ -1,0 +1,16 @@
+{
+  "name": "魔道杯データ",
+  "short_name": "魔道杯データ",
+  "description": "魔道杯のボード・デイリー・デッキなどの成績データ",
+  "lang": "ja",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#120202",
+  "theme_color": "#3a0d0d",
+  "icons": [
+    { "src": "img/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

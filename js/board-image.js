@@ -203,6 +203,7 @@ const BoardImage = (() => {
 
     const capture = async ($stage) => modernScreenshot.domToPng($stage[0], {
         scale: 2,
+        backgroundColor: '#000',   // 角や余白も含めて背景を黒で塗る
         fetchFn,
         font: { cssText: await getFontCss() },
         fetch: { placeholderImage: FALLBACK_IMAGE },
