@@ -21,7 +21,13 @@ $(function () {
         return decodeURIComponent(results[2].replace(/\+/g, " "));
     };
 
-    user_param !== null ? user_param = escapeHtml(user_param) : location.href = '../../';
+    // 名前の照合は元の文字列で行い、画面に出すときだけエスケープする
+    // （以前はエスケープ後の文字列で照合していたため、記号入りの名前が見つからなかった）
+    if (user_param === null || user_param === '') {
+        location.replace('../index.html');
+        return;
+    }
+    user_param_html = _.escape(user_param);
 
     overall_page = 1;
     daily_page = 1;
@@ -29,18 +35,19 @@ $(function () {
 
     //データ準備
     overall_data_arrange_ready();
-    overall_result = _.cloneDeep(overallDataArray);
+    // （以前はここで全データを丸ごと複製していたが、使っていないので削除）
     daily_data_arrange_ready();
-    daily_result = _.cloneDeep(dailyDataArray);
     data_filter();
 });
 
 $(function () {
 
     function page_title() {
-        $('.Event_this_page').html(`個人成績（${user_param}）`);
+        $('.Event_this_page').html(`個人成績（${user_param_html}）`);
     };
 
+    // ユーザー未指定でトップへ移動中のときは何もしない
+    if (typeof user_param_html === 'undefined') return;
     $('.page-item').on("click", page_title);
     page_title();
 
@@ -178,7 +185,7 @@ function info() {
     output_html += `<div class="bg-gradient rounded me-1" style="height:64px; width:0.5em; background-color:${dd_color};"></div>`;*/
 
     output_html += `<img class="p-0 m-0 me-3 rounded" src="https://i-cf.quiz.colopl.jp/img/card/small/${user_img}_0.png" style="height: 64px; width: 64px;" onselectstart="return false;" onmousedown="return false;" loading="lazy"/>`;
-    output_html += `<span class="fw-bold">${user_param} 成績</span>`;
+    output_html += `<span class="fw-bold">${user_param_html} 成績</span>`;
     output_html += `</button>`;
     output_html += `</h2>`;
 
@@ -295,7 +302,6 @@ function info() {
         };
         output_html += `</div>`;
 
-        output_html += user_image_button('overall', '総合ボード成績');
 
     } else {
         output_html += `<tr class="align-middle">`;
@@ -385,7 +391,6 @@ function info() {
 
         output_html += `</div>`;
 
-        output_html += user_image_button('daily', '全体デイリー成績');
 
     } else {
         output_html += `<tr class="align-middle">`;
@@ -409,45 +414,21 @@ function info() {
 //フィルター
 data_filter = function () {
 
-    //デッキデータ
-    //未定義aliasにuserNameを代入
-    if (deck_data != undefined) {
-        deck_data.forEach((element) => {
-            element.data.forEach((define) => {
-                const check = 'alias' in define; {
-                    if (check) { } else {
-                        define.alias = define.userName;
-                    };
-                };
+    //デッキデータ：このユーザーのデッキだけを持つ魔道杯に絞り込む
+    // （以前は全件を何重にもループしていたので、1回のループにまとめた）
+    deck_result = [];
+    if (typeof deck_data !== 'undefined') {
+        const yearById = new Map(cup_data.map((c) => [c.eventId, c.data.eventYear]));
+        deck_data.forEach((cup) => {
+            cup.eventYear = yearById.get(cup.eventId);
+            cup.data.forEach((deck) => {
+                if (!('alias' in deck)) deck.alias = deck.userName; // 未定義 alias に userName を代入
             });
         });
-
-        for (const i in deck_data) {
-            const cup = cup_data.find(function (value) {
-                return value.eventId === deck_data[i].eventId;
-            });
-            deck_data[i].eventYear = cup ? cup.data.eventYear : undefined;
-        };
-
-        /* 状況に応じて変更 */
-        deck_result = []
-        for (const i in deck_data) {
-            deck_data[i].data = deck_data[i].data.filter(function (value) {
-                return value.alias === user_param;
-            });
-        };
-        deck_data.forEach(value => {
-            value.data.length ? '' : delete value;
-        });
-        //console.log(deck_data);
-        for (const i in deck_data) {
-            deck_data = deck_data.filter(x => {
-                return x.data.length;
-            });
-        };
-        deck_result = deck_data;
-        //console.log("デッキ", deck_result);
-    };
+        deck_result = deck_data
+            .map((cup) => ({ ...cup, data: cup.data.filter((deck) => deck.alias === user_param) }))
+            .filter((cup) => cup.data.length);
+    }
 
     deck_output(deck_result);
 
@@ -489,29 +470,34 @@ data_filter = function () {
 };
 
 /* ================= 個人成績の画像化 =================
- * 総合ボード・全体デイリーと同じボード形式（10件 × 5列）で、50件ごとに1枚の画像にする。
+ * ボード見出しの「画像保存」を押すとメニューが開き、並び順を選んで「全件」を画像化する。
+ * （ページ送りで見えている分だけでなく、このユーザーの全成績を 50件ずつの画像にする）
  * 画像化の処理は board-image.js（BoardImage.exportRows）に共通化している。
  */
-function user_image_button(kind, label) {
-    return `<div class="d-flex flex-wrap align-items-center gap-2 mt-1">`
-        + `<button type="button" class="btn btn-primary bg-gradient flex-fill js-user-board-image" data-kind="${kind}"><i class="bi bi-image me-1"></i>${label}　画像化</button>`
-        + `<div class="form-check mb-0"><input class="form-check-input" type="checkbox" id="image_order_${kind}"><label class="form-check-label small" for="image_order_${kind}">順位が高い順</label></div>`
-        + `</div>`;
-};
-
-$(document).on('click', '.js-user-board-image', function () {
-    const isOverall = $(this).data('kind') === 'overall';
+const userBoardImage = (isOverall, byRank) => {
     const source = isOverall ? overallDataArray : dailyDataArray;
-    const rows = $(`#image_order_${$(this).data('kind')}`).prop('checked')
-        ? _.orderBy(source, isOverall ? ['rank', 'eventId'] : ['rank', 'eventId', 'day'], ['asc', 'asc', 'asc'])
+    const rows = byRank
+        ? _.orderBy(source, isOverall ? ['rank', 'eventId'] : ['rank', 'eventId', 'day'], ['asc', 'desc', 'asc'])
         : source;
-    const name = _.unescape(user_param);
-
+    const name = user_param;
     BoardImage.exportRows({
         rows,
         build: isOverall ? overall_board_build : daily_board_build,
         title: `${name} さんの${isOverall ? '総合ボード' : '全体デイリー'}成績`,
         icon: rows.length ? rows[0].img : '',
-        filename: `${isOverall ? 'overall' : 'daily'}_${name}`,
+        filename: `${isOverall ? 'overall' : 'daily'}_${name}${byRank ? '_rank' : ''}`,
+    });
+};
+
+[['.Board_Area', true], ['.Daily_Area', false]].forEach(([area, isOverall]) => {
+    BoardImage.setMenu(area, {
+        get header() {
+            const count = (isOverall ? overallDataArray : dailyDataArray).length;
+            return `全${count.toLocaleString()}件を画像化（50件ごとに1枚）`;
+        },
+        items: [
+            { label: '新しい魔道杯順', icon: 'bi-calendar3', run: () => userBoardImage(isOverall, false) },
+            { label: '順位が高い順', icon: 'bi-trophy', run: () => userBoardImage(isOverall, true) },
+        ],
     });
 });

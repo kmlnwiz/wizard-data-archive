@@ -33,37 +33,42 @@ const BoardCommon = (() => {
         return `<div class="text-center ${cls}" style="height:64px; width:64px; font-size:2.5em;">${row.rank}</div>`;
     };
 
-    /** 上下とのポイント差（桁数が違っても位置が揃うよう、見えない文字で幅を詰める） */
-    const marginItem = (icon, value, hidden) => {
-        const padding = '_'.repeat(Math.max(0, 7 - String(value).length)) + ','.repeat(Math.max(0, Math.floor((9 - String(value).length) / 3)));
-        return `<div class="align-top d-inline-block mx-1"><div class="align-top text-start small-5 fw-bold${hidden ? ' opacity-0' : ''}"><i class="bi ${icon}"></i>${value.toLocaleString()} Pt<span class="opacity-0">${padding}</span></div></div>`;
-    };
+    /** 上下とのポイント差（2マスの格子に入れるので、桁数が違っても位置が揃う） */
+    const marginItem = (icon, value, hidden) =>
+        `<span class="bd-margin-item${hidden ? ' invisible' : ''}"><i class="bi ${icon}"></i>${value.toLocaleString()} Pt</span>`;
 
     /** カード下段：ポイント差 ⇄ 平均時速（CSS でクロスフェード、画像出力では平均時速のみ） */
     const bottomInfo = (row, kind) => {
-        if (row.userName === '') return '';
+        if (row.userName === '') return '<div class="bd-info-swap"></div>';
         return `<div class="bd-info-swap">`
             + `<div class="bd-info-margin">`
             + marginItem('bi-caret-up', row.marginPoint.higher, row.rank === 1)
             + marginItem('bi-caret-down', row.marginPoint.lower, row.rank === kind.lastRank)
             + `</div>`
-            + `<div class="bd-info-speed fw-bold"><i class="bi bi-speedometer2 me-1"></i>${toThousandDecimal(row.avgSpeed)} Pt/h</div>`
+            + `<div class="bd-info-speed"><i class="bi bi-speedometer2 me-1"></i>${toThousandDecimal(row.avgSpeed)} Pt/h</div>`
             + `</div>`;
     };
 
+    /**
+     * カード1枚
+     * 右側は「名前 / ポイント / 下段（情報＋ロゴ）」の3段を flex で組み、
+     * 各段は1行に固定（はみ出す分は省略）する。
+     * → 画面幅やフォントの違い（スマホ・画像化）でロゴが折り返して崩れることがない。
+     */
     const card = (row, index, kind) => {
         const known = row.userName !== '';
         const attrs = known ? ` data-detail="${index}" role="button" tabindex="0" aria-label="${esc(row.userName)} の詳細"` : '';
         return `<div class="mb-1 border border-wiz border-1 board-data rounded d-flex flex-row p-0${known ? '' : ' board-data-unknown'}"${attrs}>`
             + rankArea(row, kind)
-            + `<div class="flex-fill">`
-            + `<span class="link-white ps-2 bd-data-username fw-bold">${known ? esc(row.userName) : 'unknown'}</span>`
-            + (kind.dayTag ? `<span class="px-1 small float-end border-bottom border-start border-wiz bg-dark bd-data-day">${row.day}日目</span>` : '')
-            + `<br>`
+            + `<div class="bd-data-body">`
+            + `<div class="bd-data-top">`
+            + `<span class="bd-data-username fw-bold">${known ? esc(row.userName) : 'unknown'}</span>`
+            + (kind.dayTag ? `<span class="px-1 small border-bottom border-start border-wiz bg-dark bd-data-day">${row.day}日目</span>` : '')
+            + `</div>`
             + `<div class="fw-bold pe-2 text-end bd-data-point border-bottom border-wiz">${row.point !== 0 ? row.point.toLocaleString() : ''} Pt</div>`
-            + `<div class="text-center small bd-data-bottom-info overflow-hidden">`
+            + `<div class="small fw-bold bd-data-bottom-info">`
             + bottomInfo(row, kind)
-            + `<div class="d-inline-block float-end"><img class="align-baseline bd-data-logo" src="../img/logoImg/${row.eventImg}.png" alt=""></div>`
+            + `<img class="bd-data-logo" src="../img/logoImg/${row.eventImg}.png" width="57" height="22" alt="" loading="lazy">`
             + `</div>`
             + `</div>`
             + `</div>`;
@@ -71,10 +76,24 @@ const BoardCommon = (() => {
 
     /* ---------- ボード全体 ---------- */
 
+    /**
+     * 見出し（右端に画像化ボタン）
+     * ページ側で BoardImage.setMenu() が登録されていれば、並び順などを選べるメニューにする
+     */
     const heading = (kind, hasRows) => {
-        const button = hasRows && typeof BoardImage !== 'undefined'
-            ? `<button type="button" class="btn btn-sm board-image-btn" data-board-image="${kind.area}" title="画像で保存" aria-label="ボードを画像で保存"><i class="bi bi-image"></i><span class="d-none d-sm-inline ms-1">画像</span></button>`
-            : '';
+        let button = '';
+        if (hasRows && typeof BoardImage !== 'undefined') {
+            const menu = BoardImage.getMenu(kind.area);
+            const label = `<i class="bi bi-image"></i><span class="ms-1">画像保存</span>`;
+            button = menu
+                ? `<div class="dropdown board-image-dd">`
+                    + `<button type="button" class="btn btn-sm board-image-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="ボードを画像で保存">${label}</button>`
+                    + `<ul class="dropdown-menu dropdown-menu-end board-image-menu">`
+                    + (menu.header ? `<li><h6 class="dropdown-header">${menu.header}</h6></li>` : '')
+                    + menu.items.map((item, i) => `<li><button type="button" class="dropdown-item" data-board-image-menu="${kind.area}" data-index="${i}"><i class="bi ${item.icon || 'bi-image'} me-2"></i>${item.label}</button></li>`).join('')
+                    + `</ul></div>`
+                : `<button type="button" class="btn btn-sm board-image-btn" data-board-image="${kind.area}" title="画像で保存" aria-label="ボードを画像で保存">${label}</button>`;
+        }
         return `<div class="p-2 border border-2 border-wiz rounded text-center fw-bold h4 heading-bar text-white position-relative">${kind.title}${button}</div>`;
     };
 

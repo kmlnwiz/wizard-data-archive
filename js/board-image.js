@@ -310,12 +310,27 @@ const BoardImage = (() => {
         return run(jobs);
     };
 
+    /* ---------- ページごとの画像化メニュー ----------
+     * 例：個人成績ページでは「表示中の1ページ分」ではなく「全件」を、
+     *     並び順を選んで画像化したいので、見出しのボタンをメニューにする。
+     *     setMenu(エリア, { header, items: [{ label, icon, run }] })
+     */
+    const menus = {};
+    const setMenu = (areaSelector, menu) => { menus[areaSelector] = menu; };
+    const getMenu = (areaSelector) => menus[areaSelector];
+
     // 出力ボタン（ボードは何度も再描画されるのでイベント委譲）
     $(document).on('click', '[data-board-image]', function (e) {
         e.preventDefault();
         e.stopPropagation();
         exportBoard($(this).data('board-image'));
     });
+    $(document).on('click', '[data-board-image-menu]', function (e) {
+        e.preventDefault();
+        const menu = menus[$(this).data('board-image-menu')];
+        const item = menu && menu.items[Number($(this).data('index'))];
+        if (item) item.run();
+    });
 
-    return { export: exportBoard, exportRows, loadImage };
+    return { export: exportBoard, exportRows, loadImage, setMenu, getMenu };
 })();
