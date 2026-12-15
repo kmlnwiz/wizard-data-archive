@@ -112,37 +112,21 @@ function info() {
 
     if (cd_filter.length) {
 
-        output_html += `<div class="row row-cols-md-2 row-cols-xl-3 g-1">`;
+        // 横長のコンパクトなカード（ロゴ左・回数/名前/期間を右）で、1画面に多く入るようにする
+        output_html += `<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 row-cols-xxl-4 g-1">`;
 
-        for (const i in cd_filter) {
-
-            od_filter = overall_data.filter(function (value) { // Overall_Data
-                return value.eventId == cd_filter[i].eventId;
-            });
-            if (od_filter.length > 0) {
-                od_filter = od_filter[0].data.slice(0, 3); //1位のみ
-                //console.log('総合優勝', od_filter[0].userName);
-            };
-
-            output_html += `<div class="d-flex flex-column">`;
-            output_html += `<a href="cup-data.html?id=${cd_filter[i].eventId}" class="p-2 h-100 border border-2 border-wiz cup-list rounded d-flex flex-column text-decoration-none text-white">`;
-
-
-            output_html += `<img class="mx-auto d-block bd-data-logoImg" src="../img/logoImg/${cd_filter[i].data.eventImg}.png" onselectstart="return false;" onmousedown="return false;" />`;
-
-            output_html += `<div class="mt-2 text-center event-date fw-bold border-top border-wiz pt-2">【第${cd_filter[i].eventId}回】${cd_filter[i].data.eventYear}年　${cd_filter[i].data.eventDate[0]} ～ ${cd_filter[i].data.eventDate[1]}`;
-
-            /*output_html += `<div class="position-absolute mx-2">`;
-            output_html += `<img class="me-1 rounded" src="https://i-cf.quiz.colopl.jp/img/card/small/${od_filter[0].img}_0.png" style="height: 24px; width: 24px;" onselectstart="return false;" onmousedown="return false;" />`;
-            output_html += `<img class="me-1 rounded" src="https://i-cf.quiz.colopl.jp/img/card/small/${od_filter[1].img}_0.png" style="height: 24px; width: 24px;" onselectstart="return false;" onmousedown="return false;" />`;
-            output_html += `<img class="rounded" src="https://i-cf.quiz.colopl.jp/img/card/small/${od_filter[2].img}_0.png" style="height: 24px; width: 24px;" onselectstart="return false;" onmousedown="return false;" />`;
-            output_html += `</div >`;*/
-
+        for (const cup of cd_filter) {
+            const d = cup.data;
+            output_html += `<div class="col">`;
+            output_html += `<a href="cup-data.html?id=${cup.eventId}" class="cup-list cup-list-item border border-2 border-wiz rounded text-decoration-none text-white">`;
+            output_html += `<img class="cup-list-logo" src="../img/logoImg/${d.eventImg}.png" alt="" loading="lazy" onselectstart="return false;" onmousedown="return false;">`;
+            output_html += `<div class="cup-list-text">`;
+            output_html += `<div class="cup-list-name"><span class="cup-list-no">第${cup.eventId}回</span>${_.escape(d.eventName)}</div>`;
+            output_html += `<div class="cup-list-date"><i class="bi bi-calendar3 me-1"></i>${d.eventYear}年 ${d.eventDate[0]} ～ ${d.eventDate[1]}</div>`;
             output_html += `</div>`;
-
-
-            output_html += `</div>`;
+            output_html += `<i class="bi bi-chevron-right cup-list-arrow" aria-hidden="true"></i>`;
             output_html += `</a>`;
+            output_html += `</div>`;
         };
 
         output_html += `</div>`;

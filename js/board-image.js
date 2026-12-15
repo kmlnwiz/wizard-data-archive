@@ -126,7 +126,7 @@ const BoardImage = (() => {
         const columns = Math.min(MAX_COLUMNS, Math.max(1, $groups.length));
 
         const $stage = $(`
-            <div class="board-export" style="width:${columns * COLUMN_WIDTH + 24}px">
+            <div class="board-export board-panel" style="width:${columns * COLUMN_WIDTH + 24}px">
                 <div class="board-export-title">${titleHtml || buildTitle(rows, heading)}</div>
                 <div class="board-export-grid" style="grid-template-columns:repeat(${columns}, 1fr)"></div>
                 <div class="board-export-footer">魔道杯データ</div>
