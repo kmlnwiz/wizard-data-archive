@@ -53,6 +53,9 @@ daily_data_output = function (array) {
             output_html += `<div class="text-center small bd-data-bottom-info overflow-hidden" style="line-height:22px; height:22px;">`;
 
             if (array[i].userName !== "") {
+                // 上下とのポイント差 と 平均時速 を同じ場所に重ね、CSS でクロスフェード（画像出力では平均時速のみ）
+                output_html += `<div class="bd-info-swap">`;
+                output_html += `<div class="bd-info-margin">`;
                 let point_padding = '_'.repeat(7 - String(array[i].marginPoint.higher).length) + ','.repeat(Math.floor((9 - String(array[i].marginPoint.higher).length) / 3));
                 output_html += `<div class="d-inline-block mx-1">`;
                 output_html += `<div class="text-start small-5 fw-bold${array[i].rank === 1 ? ' opacity-0' : ''}"><i class="bi bi-caret-up"></i>${array[i].marginPoint.higher.toLocaleString()} Pt<span class="opacity-0">${point_padding}</span></div>`;
@@ -61,6 +64,9 @@ daily_data_output = function (array) {
                 point_padding = '_'.repeat(7 - String(array[i].marginPoint.lower).length) + ','.repeat(Math.floor((9 - String(array[i].marginPoint.lower).length) / 3));
                 output_html += `<div class="d-inline-block mx-1">`;
                 output_html += `<div class="text-start small-5 fw-bold${array[i].rank === 10 ? ' opacity-0' : ''}"><i class="bi bi-caret-down"></i>${array[i].marginPoint.lower.toLocaleString()} Pt<span class="opacity-0">${point_padding}</span></div>`;
+                output_html += `</div>`;
+                output_html += `</div>`;
+                output_html += `<div class="bd-info-speed fw-bold"><i class="bi bi-speedometer2 me-1"></i>${toThousandDecimal(array[i].avgSpeed)} Pt/h</div>`;
                 output_html += `</div>`;
             };
 

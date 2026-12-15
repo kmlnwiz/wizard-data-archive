@@ -78,7 +78,7 @@ const BoardImage = (() => {
      */
     const EMBED_FONTS = [
         { family: 'bootstrap-icons', url: '../css/fonts/bootstrap-icons.woff2', style: 'normal', weight: 'normal' },
-        { family: 'RankDigits', url: '../css/fonts/rank-digits.woff2', style: 'italic', weight: '900' },
+        { family: 'RankDigits', url: '../css/fonts/rank-digits.woff2', style: 'italic', weight: '800' },
     ];
 
     let fontCssPromise = null;

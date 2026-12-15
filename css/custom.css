@@ -270,19 +270,19 @@ img[class^="bd-data-img-rank"] {
     text-overflow: ellipsis;
 }
 
-/* 順位数字用フォント（Montserrat Black Italic の「1〜3」だけを切り出したもの / SIL OFL） */
+/* 順位数字用フォント（Montserrat ExtraBold Italic の「1〜3」だけを切り出したもの / SIL OFL） */
 @font-face {
     font-family: 'RankDigits';
     font-style: italic;
-    font-weight: 900;
+    font-weight: 800;
     src: url("fonts/rank-digits.woff2") format("woff2");
     unicode-range: U+31-33;
 }
 
 /* ===== 順位 1〜3 の数字（画像の枠はそのまま、数字だけを装飾） =====
  * 画像（62px）の右下に重ねて表示する。
- *   ::after  … 金・銀・銅の金属グラデーション文字 + 縁取り + 光彩
- *   ::before … 小さなきらめき
+ *   ::after … 金・銀・銅の金属グラデーション文字 + 縁取り + 光彩
+ * 画像出力と通常表示で見た目を揃えるため、アニメーションは付けない。
  */
 .bd-data-rank1,
 .bd-data-rank2,
@@ -308,25 +308,22 @@ img[class^="bd-data-img-rank"] {
     width: 40px;
     text-align: center;
     font-family: 'RankDigits', 'Arial Black', sans-serif;
+    font-synthesis: none;
     font-size: 42px;
     letter-spacing: -1px;
-    font-weight: 900;
+    font-weight: 800;
     font-style: italic;
     line-height: 1;
     color: transparent;
     background: var(--rank-grad);
-    background-size: 100% 220%;
-    background-position: 0 0;
     -webkit-background-clip: text;
     background-clip: text;
-    -webkit-text-stroke: 0.6px rgba(255, 255, 255, 0.35);
     /* 縁取りは塗りを削らないよう文字の外側に影を重ねて描く → 光彩 → 落ち影 */
     filter:
         drop-shadow(1.2px 0 0 var(--rank-stroke)) drop-shadow(-1.2px 0 0 var(--rank-stroke))
         drop-shadow(0 1.2px 0 var(--rank-stroke)) drop-shadow(0 -1.2px 0 var(--rank-stroke))
         drop-shadow(0 0 4px var(--rank-glow))
         drop-shadow(1px 2px 0 rgba(0, 0, 0, 0.85));
-    animation: rank-shine 4s ease-in-out infinite;
 }
 
 /* 金 */
@@ -364,38 +361,6 @@ img[class^="bd-data-img-rank"] {
 
 .bd-data-rank3::after {
     content: '3';
-}
-
-/* 数字の右上にきらめき */
-.bd-data-rank1::before,
-.bd-data-rank2::before,
-.bd-data-rank3::before {
-    content: '';
-    position: absolute;
-    right: -3px;
-    bottom: 33px;
-    width: 13px;
-    height: 13px;
-    background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3e%3cpath d='M6 0C6.6 4 8 5.4 12 6 8 6.6 6.6 8 6 12 5.4 8 4 6.6 0 6 4 5.4 5.4 4 6 0z' fill='%23fff'/%3e%3c/svg%3e") no-repeat center / contain;
-    filter: drop-shadow(0 0 3px var(--rank-glow));
-    animation: rank-twinkle 4s ease-in-out infinite;
-}
-
-@keyframes rank-shine {
-    0%, 60%, 100% { background-position: 0 0; }
-    80% { background-position: 0 100%; }
-}
-
-@keyframes rank-twinkle {
-    0%, 55%, 100% { opacity: 0.35; transform: scale(0.7); }
-    75% { opacity: 1; transform: scale(1.15) rotate(20deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .bd-data-rank1::after, .bd-data-rank2::after, .bd-data-rank3::after,
-    .bd-data-rank1::before, .bd-data-rank2::before, .bd-data-rank3::before {
-        animation: none;
-    }
 }
 
 .grandslam {
@@ -964,4 +929,53 @@ a, button, .board-data, .cup-list {
         display: flex;
         align-items: center;
     }
+}
+
+/* ===== ボード下段：上下とのポイント差 ⇄ 平均時速 のクロスフェード ===== */
+.bd-info-swap {
+    display: inline-grid;
+    vertical-align: top;
+}
+
+/* 2つを同じマスに重ねる */
+.bd-info-swap > * {
+    grid-area: 1 / 1;
+}
+
+.bd-info-margin {
+    animation: bd-info-fade-a 8s ease-in-out infinite;
+}
+
+.bd-info-speed {
+    padding: 0 0.25rem;
+    white-space: nowrap;
+    opacity: 0;
+    animation: bd-info-fade-b 8s ease-in-out infinite;
+}
+
+/* 0〜4秒：ポイント差 / 4〜8秒：平均時速（切り替えに約0.6秒かけてフェード） */
+@keyframes bd-info-fade-a {
+    0%, 42% { opacity: 1; }
+    50%, 92% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+@keyframes bd-info-fade-b {
+    0%, 42% { opacity: 0; }
+    50%, 92% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bd-info-margin, .bd-info-speed { animation: none; }
+    .bd-info-speed { display: none; }
+}
+
+/* 画像出力：ポイント差は出さず平均時速だけ */
+.board-export .bd-info-margin {
+    display: none;
+}
+
+.board-export .bd-info-speed {
+    opacity: 1;
 }
