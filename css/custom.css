@@ -548,3 +548,105 @@ span[class*="modal-rank"] {
     content: 'Pt';
     margin-left: 0.25em;
 }
+
+/* ================= 検索UI ================= */
+
+/* 項目見出し */
+.search-label {
+    display: inline-block;
+    margin-bottom: 0.25rem;
+    padding: 0.15rem 0.6rem;
+    border: 1px solid #d2b886;
+    border-radius: 0.25rem;
+    background-color: rgba(30, 0, 0, 0.9);
+    color: white;
+    font-size: 0.85em;
+    font-weight: bold;
+}
+
+/* チェックボタンを等幅のグリッドで並べる */
+.search-checks {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.search-checks-2 { grid-template-columns: repeat(2, 1fr); }
+.search-checks-4 { grid-template-columns: repeat(4, 1fr); }
+.search-checks-5 { grid-template-columns: repeat(5, 1fr); }
+.search-checks-years { grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr)); }
+
+.search-checks .btn {
+    background-color: rgba(255, 255, 255, 0.85);
+    white-space: nowrap;
+}
+
+.search-checks .btn-check:checked + .btn {
+    background-color: #0d6efd;
+}
+
+/* 条件セレクトは幅を取りすぎない */
+.search-op {
+    flex: 0 0 auto;
+    width: auto;
+}
+
+.search-action {
+    min-width: 8rem;
+}
+
+.accordion-button .search-active-count {
+    font-size: 0.75em;
+}
+
+/* 適用中の条件チップ */
+.search-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.search-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid #d2b886;
+    border-radius: 1rem;
+    background-color: rgba(30, 0, 0, 0.9);
+    color: white;
+}
+
+.search-chip:hover,
+.search-chip:focus {
+    background-color: rgba(16, 35, 78, 0.9);
+    color: white;
+}
+
+.search-chip-x {
+    font-weight: bold;
+    opacity: 0.8;
+}
+
+.search-chip-clear {
+    padding: 0.1rem 0.25rem;
+}
+
+/* ページ番号の選択 */
+.pagination .page-select {
+    width: auto;
+    padding-right: 2rem;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-size: 12px 10px;
+    background-position: right 0.6rem center;
+    cursor: pointer;
+}
+
+.pagination .page-select option {
+    color: black;
+    background-color: white;
+}
+
+.pagination .page-item.disabled .page-link {
+    opacity: 0.45;
+}
