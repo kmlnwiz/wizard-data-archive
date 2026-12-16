@@ -1417,16 +1417,48 @@ html {
     overflow: hidden;
 }
 
+/* 幅は常に100%で、transform: scaleX() で伸縮させる（右端基準）。
+   width を変えるとレイアウト計算が走るが、transform なら描画だけで済み、切り替え時のアニメーションも滑らか */
 .bdr-bar > span {
     display: block;
+    width: 100%;
     height: 100%;
-    margin-left: auto;
     border-radius: 2px;
     background-color: rgba(210, 184, 134, 0.7);
+    transform-origin: right center;
+    transform: scaleX(0);
+    transition: transform 0.25s ease-out;
+}
+
+/* 所要時間が開催時間を超える（＝最高時速でも届かない）とき */
+.bdr-bar > span.bdr-bar-over {
+    background-color: #ff6b6b;
+}
+
+/* 所要時間表示の下段：開催時間全体に対する割合 */
+.bdr-sub {
+    display: block;
+    font-size: 0.75em;
+    line-height: 1.2;
+    color: #d2b886;
+    white-space: nowrap;
+}
+
+.bdr-sub[hidden] {
+    display: none;
+}
+
+.bdr-sub-total {
+    margin-left: 0.15em;
+    opacity: 0.75;
 }
 
 .bdr-active .bdr-bar > span {
     background-color: #ffd84d;
+}
+
+.bdr-active .bdr-bar > span.bdr-bar-over {
+    background-color: #ff6b6b;
 }
 
 /* スマホ：魔道杯名を隠してロゴと数値だけにし、余白と文字を詰める */
