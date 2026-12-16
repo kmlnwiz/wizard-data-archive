@@ -268,7 +268,7 @@ const DESC = {
     '縦に長いリストになるので、たくさん見比べたいときに向く' ] },
   e: { t: '案E：順位を大きく表示（総合ボードと同じ見せ方）', p: '左端に大きな順位番号を置き、魔道杯ページの総合ボードと見た目をそろえます。', li: [
     '総合1〜3位は金・銀・銅の大きな数字、1Pは「1P」',
-    'デッキを「総合上位」「デイリー」「総合1P・全体デイリー表彰台」の見出しで分ける',
+    '見出しでは分けず、総合の順位 → デイリーの日目の順に並べる（総合1P・全体デイリー表彰台は「もっと見る」の中）',
     'デイリーのみの入賞は、左端に青い大きな数字で「何日目か」を表示（複数日なら「2・4」）。日目の順に並べる',
     '総合とデイリーの両方で入賞したデッキは総合上位に入れ、デイリー分はバッジで表示',
     '精霊はカード幅いっぱいに並べる（案Cと同じ）' ] },
@@ -385,9 +385,9 @@ const R = {
     // デイリーは日目の順に並べる
     const daily = shown.filter((x) => !top.includes(x)).sort((a, b) => (dayList(a)[0] || 9) - (dayList(b)[0] || 9));
     let html = `<div class="e-cup"><img src="${LOGOS[cup.img]}"><span class="t"><b>${esc(cup.name)}</b><small>${cupTitle(cup)}</small></span></div>`;
-    if (top.length) html += `<div class="e-sec">総合上位</div>` + grid(top);
-    if (daily.length) html += `<div class="e-sec">デイリー</div>` + grid(daily);
-    if (hidden.length) html += moreBlock(hidden, 'more-btn', `<div class="e-sec">総合1P・全体デイリー表彰台</div>` + grid(hidden));
+    // 見出しで分けず、「総合の順位 → デイリーの日目」の順に1つの並びにする（左端の色と数字で区別できる）
+    html += grid(top.concat(daily));
+    if (hidden.length) html += moreBlock(hidden, 'more-btn', `<div style="margin-top:.3rem">${grid(hidden)}</div>`);
     return html;
   },
   f(cup, i) {
