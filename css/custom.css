@@ -1264,7 +1264,7 @@ html {
    セルの背景（見出し・並べ替え中の列・ホバー）は四角いので、付けないと表の角丸からはみ出す。
    表の枠線（1px）の内側に収まるよう、半径は表より 1px 小さくする */
 .bdr-table {
-    --bdr-radius: 0.5rem;
+    --bdr-radius: 0.375rem;  /* ページ上の他の枠（rounded）と同じ */
     --bdr-radius-inner: calc(var(--bdr-radius) - 1px);
 }
 
@@ -1504,6 +1504,14 @@ html {
 
 /* ================= 魔道杯詳細の「詳細」アコーディオン（cup-data.html） ================= */
 
+/* 角丸と枠線はページ上の他の枠（ロゴ・見出し：rounded＝0.375rem、border-2）に合わせる。
+   Bootstrap は見出しボタンの角丸を「外枠の半径 − 枠線の太さ」で自動計算するので、変数で渡す */
+.cd-accordion {
+    --bs-accordion-border-radius: 0.375rem;
+    --bs-accordion-border-width: 2px;
+    --bs-accordion-inner-border-radius: calc(0.375rem - 2px);
+}
+
 .cd-accordion .accordion-item {
     overflow: hidden;
 }
@@ -1539,7 +1547,7 @@ html {
     grid-template-columns: 1fr;
     gap: 0.5rem;
     padding: 0.5rem;
-    border-top: 1px solid #d2b886;
+    border-top: 2px solid #d2b886;
     color: white;
     font-variant-numeric: tabular-nums;
 }
@@ -1552,9 +1560,10 @@ html {
     .cd-body { grid-template-columns: repeat(3, 1fr); }
 }
 
+/* 外枠（0.375rem）の内側に入るので、外枠より小さい半径にする（内側の方が大きいと角がズレて見える） */
 .cd-card {
     border: 1px solid rgba(210, 184, 134, 0.5);
-    border-radius: 0.5rem;
+    border-radius: 0.25rem;
     background-color: rgba(0, 0, 0, 0.25);
     overflow: hidden;
 }
