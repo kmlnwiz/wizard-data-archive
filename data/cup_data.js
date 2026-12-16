@@ -1,4 +1,41 @@
 cup_data = [{
+    eventId: 136,
+    data: {
+        eventName: "おかえり！ 大魔道杯 in 黒ウィズコンサート",
+        eventDate: ["12/11 16:00", "12/14 15:59"],
+        eventImg: "2612",
+        eventYear: 2026,
+        dayLength: [8, 20, 20, 12],
+        eventQuiz: ["四択"],
+        border: [32034276, 20738174, 16357100],
+        maxSpeed: 540000,
+        getPoint: 13500
+    }
+}, {
+    eventId: 135,
+    data: {
+        eventName: "大魔道杯 in ASURA",
+        eventDate: ["11/20 16:00", "11/23 15:59"],
+        eventImg: "2611",
+        eventYear: 2026,
+    }
+}, {
+    eventId: 134,
+    data: {
+        eventName: "大魔道杯 in オボロ・ダスト",
+        eventDate: ["9/25 16:00", "9/28 15:59"],
+        eventImg: "2609",
+        eventYear: 2026,
+    }
+}, {
+    eventId: 133,
+    data: {
+        eventName: "大魔道杯 in Diablo Summer Clinic",
+        eventDate: ["7/24 16:00", "7/27 15:59"],
+        eventImg: "2607_2",
+        eventYear: 2026,
+    }
+}, {
     eventId: 132,
     data: {
         eventName: "おかえり！ 大魔道杯 in エステレラ β2",
