@@ -7230,7 +7230,7 @@ overall_data = [{
     }, {
         rank: 37,
         userName: "こたち",
-        alias: "カムラナ",
+        alias: "志 季",
         point: 9971856
     }, {
         rank: 38,
@@ -10244,7 +10244,7 @@ overall_data = [{
     }, {
         rank: 41,
         userName: "こたち",
-        alias: "カムラナ",
+        alias: "志 季",
         point: 11111111
     }, {
         rank: 42,
@@ -10448,7 +10448,7 @@ overall_data = [{
     }, {
         rank: 38,
         userName: "祝福用こたち",
-        alias: "カムラナ",
+        alias: "志 季",
         point: 9999999
     }, {
         rank: 39,
@@ -11560,7 +11560,7 @@ overall_data = [{
     }, {
         rank: 46,
         userName: "こたち",
-        alias: "カムラナ",
+        alias: "志 季",
         point: 8888888
     }, {
         rank: 47,
@@ -11916,7 +11916,7 @@ overall_data = [{
     }, {
         rank: 29,
         userName: "こたち",
-        alias: "カムラナ",
+        alias: "志 季",
         point: 10354257
     }, {
         rank: 30,
@@ -12049,7 +12049,7 @@ overall_data = [{
     }, {
         rank: 9,
         userName: "こたち",
-        alias: "カムラナ",
+        alias: "志 季",
         point: 10945432
     }, {
         rank: 10,
@@ -12397,7 +12397,7 @@ overall_data = [{
     }, {
         rank: 42,
         userName: "こたち",
-        alias: "カムラナ",
+        alias: "志 季",
         point: 10000000
     }, {
         rank: 43,
@@ -12588,7 +12588,7 @@ overall_data = [{
     }, {
         rank: 36,
         userName: "こたち",
-        alias: "カムラナ",
+        alias: "志 季",
         point: 8888888
     }, {
         rank: 37,
@@ -12835,7 +12835,7 @@ overall_data = [{
     }, {
         rank: 44,
         userName: "こたち",
-        alias: "カムラナ",
+        alias: "志 季",
         point: 8331940
     }, {
         rank: 45,
@@ -13069,7 +13069,7 @@ overall_data = [{
     }, {
         rank: 48,
         userName: "こたち",
-        alias: "カムラナ",
+        alias: "志 季",
         point: 8864500
     }, {
         rank: 49,
@@ -13281,7 +13281,7 @@ overall_data = [{
     }, {
         rank: 47,
         userName: "こたち",
-        alias: "カムラナ",
+        alias: "志 季",
         point: 6718110
     }, {
         rank: 48,
@@ -13359,7 +13359,7 @@ overall_data = [{
     }, {
         rank: 14,
         userName: "こたち",
-        alias: "カムラナ",
+        alias: "志 季",
         point: 9713661
     }, {
         rank: 15,
@@ -13687,7 +13687,7 @@ overall_data = [{
     }, {
         rank: 40,
         userName: "カムラナ技研工業",
-        alias: "カムラナ",
+        alias: "志 季",
         point: 7648008
     }, {
         rank: 41,
@@ -13881,7 +13881,7 @@ overall_data = [{
     }, {
         rank: 34,
         userName: "こたち",
-        alias: "カムラナ",
+        alias: "志 季",
         point: 7000000
     }, {
         rank: 35,
@@ -14443,7 +14443,7 @@ overall_data = [{
     }, {
         rank: 15,
         userName: "こたち",
-        alias: "カムラナ",
+        alias: "志 季",
         point: 8472400
     }, {
         rank: 16,
@@ -15008,7 +15008,7 @@ overall_data = [{
     }, {
         rank: 48,
         userName: "こたち",
-        alias: "カムラナ",
+        alias: "志 季",
         point: 6035000
     }, {
         rank: 49,
@@ -15223,7 +15223,7 @@ overall_data = [{
     }, {
         rank: 49,
         userName: "こたち",
-        alias: "カムラナ",
+        alias: "志 季",
         point: 5732500
     }, {
         rank: 50,
@@ -15435,7 +15435,7 @@ overall_data = [{
     }, {
         rank: 49,
         userName: "こたち",
-        alias: "カムラナ",
+        alias: "志 季",
         point: 7362178
     }, {
         rank: 50,
@@ -17510,7 +17510,7 @@ overall_data = [{
     }, {
         rank: 42,
         userName: "こたち",
-        alias: "カムラナ",
+        alias: "志 季",
         point: 3877390
     }, {
         rank: 43,
