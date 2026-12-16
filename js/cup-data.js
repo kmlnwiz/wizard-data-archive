@@ -119,170 +119,101 @@ function pagination() {
     };
 };
 
+/**
+ * 「詳細」アコーディオン（クイズ形式・ボーダー・その他）
+ *
+ * 「ボーダー」「その他」の2つの欄を、枠で囲まずに並べる（スマホは縦、タブレット以上は横2列）。
+ * クイズ形式は見出しの横に出しているので、本体では「その他」の1行にまとめる。
+ * 値が無い項目は「—」。ページ送りで描き直しても、開いていたら開いたままにする。
+ */
 function info() {
-    let output_html = '';
-    //HTML出力
-    if (cup_data[cup_data.length - eventId].eventId >= 24) {
-        output_html += `<div class="accordion" id="accordion">`;
-        output_html += `<div class="accordion-item bg-film border-wiz">`;
-        output_html += `<h2 class="accordion-header" id="headingOne">`;
-        output_html += `<button class="accordion-button collapsed bg-wiz text-white bg-gradient" type="button" data-bs-toggle="collapse" data-bs-target="#collapse" aria-expanded="true" aria-controls="collapse">詳細</button>`;
-        output_html += `</h2>`;
+    const cup = cup_data[cup_data.length - eventId];
+    const d = cup.data;
+    const wasOpen = $('#cup-detail-panel').hasClass('show');
 
-        output_html += `<div id="collapse" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#accordion">`;
-        output_html += `<div class="accordion-body row row-cols-md-2 row-cols-lg-3 g-0 p-2 pb-0">`;
-        //
-        output_html += `<div class="d-flex flex-column mt-0">`;
-        output_html += `<div class="my-1 p-2 h-100 rounded d-flex flex-column">`;
+    const num = function (v) { return typeof v === 'number' && v > 0; };
+    const EMPTY = '<span class="cd-empty">—</span>';
+    const pt = function (v) { return num(v) ? `${v.toLocaleString()}<span class="cd-unit">Pt</span>` : EMPTY; };
 
-        output_html += `<table class="table mb-0">`;
-        output_html += `<thead>`;
-        output_html += `<tr>
-      <th colspan="2" class="text-center">クイズ形式</th>
-      </tr>`;
-        output_html += `</thead>`;
-        output_html += `<tbody>`;
-        if (cup_data[cup_data.length - eventId].data.eventQuiz[0] !== undefined) {
-            output_html += `<tr>`;
-            output_html += `<td class="text-center fw-bold" scope="row" style="width:50%;">クイズ形式1</td>`;
-            output_html += `<td class="text-center fw-bold">${cup_data[cup_data.length - eventId].data.eventQuiz[0].toLocaleString()}</td>`;
-            output_html += `</tr>`;
-        };
-        if (cup_data[cup_data.length - eventId].data.eventQuiz[1] !== undefined) {
-            output_html += `<tr>`;
-            output_html += `<td class="text-center fw-bold" scope="row">クイズ形式2</td>`;
-            output_html += `<td class="text-center fw-bold">${cup_data[cup_data.length - eventId].data.eventQuiz[1].toLocaleString()}</td>`;
-            output_html += `</tr>`;
-        };
-        if (cup_data[cup_data.length - eventId].data.eventQuiz[2] !== undefined) {
-            output_html += `<tr>`;
-            output_html += `<td class="text-center fw-bold" scope="row">クイズ形式3</td>`;
-            output_html += `<td class="text-center fw-bold">${cup_data[cup_data.length - eventId].data.eventQuiz[2].toLocaleString()}</td>`;
-            output_html += `</tr>`;
-        };
-        output_html += `</tbody>`;
-        output_html += `</table>`;
-
-        output_html += `</div>`;
-        output_html += `</div>`;
-        //
-        //
-        output_html += `<div class="d-flex flex-column mt-0">`;
-        output_html += `<div class="my-1 p-2 h-100 rounded d-flex flex-column">`;
-
-        output_html += `<table class="table mb-0">`;
-        output_html += `<thead>`;
-
-        output_html += `<tr>`;
-        output_html += `<th colspan="2" class="text-center">ボーダー</th>`;
-        output_html += `</tr>`;
-        output_html += `</thead>`;
-        output_html += `<tbody>`;
-        output_html += `<tr>`;
-        output_html += `<td class="fw-bold" scope="row">総合ボード1P（10位）</td>`;
-        output_html += `<td class="text-end fw-bold">${cup_data[cup_data.length - eventId].data.border[0].toLocaleString()} Pt</td>`;
-        output_html += `</tr>`;
-        output_html += `<tr>`;
-        output_html += `<td class="fw-bold" scope="row">総合ボード（50位）</td>`;
-        output_html += `<td class="text-end fw-bold">${cup_data[cup_data.length - eventId].data.border[1].toLocaleString()} Pt</td>`;
-        output_html += `</tr>`;
-        output_html += `<tr>`;
-        output_html += `<td class="fw-bold" scope="row">プラチナム（100位）</td>`;
-        output_html += `<td class="text-end fw-bold">${cup_data[cup_data.length - eventId].data.border[2].toLocaleString()} Pt</td>`;
-        output_html += `</tr>`;
-        output_html += ` </tbody>`;
-        output_html += `</table>`;
-
-        output_html += `</div>`
-        output_html += `</div>`
-        //
-        //
-        output_html += `<div class="d-flex flex-column mt-0">`;
-        output_html += `<div class="my-1 p-2 h-100 rounded d-flex flex-column">`;
-
-        output_html += `<table class="table mb-0">`;
-        output_html += `<thead>`;
-        output_html += `<tr>`;
-        output_html += `<th colspan="2" class="text-center">その他</th>`;
-        output_html += `</tr>`;
-        output_html += `</thead>`;
-        output_html += `<tbody>`;
-        output_html += `<tr>`;
-        output_html += `<td class="fw-bold" scope="row">獲得ポイント</td>`;
-        output_html += `<td class="text-end fw-bold">${cup_data[cup_data.length - eventId].data.getPoint !== undefined ? `${cup_data[cup_data.length - eventId].data.getPoint.toLocaleString()}` : ''} Pt</td>`;
-        output_html += `</tr>`;
-        output_html += `<tr>`;
-        output_html += `<td class="fw-bold" scope="row">最高時速（持越有）</td>`;
-        output_html += `<td class="text-end fw-bold">${cup_data[cup_data.length - eventId].data.maxSpeed !== undefined ? `${cup_data[cup_data.length - eventId].data.maxSpeed.toLocaleString()}` : ''} Pt</td>`;;
-        output_html += `</tr>`;
-
-        /* 推測ラップ計算 */
-        if (cup_data[cup_data.length - eventId].data.maxSpeed !== undefined && cup_data[cup_data.length - eventId].data.getPoint !== undefined) {
-            h_per_count = Math.floor(cup_data[cup_data.length - eventId].data.maxSpeed / cup_data[cup_data.length - eventId].data.getPoint);
-            req_lap_max = Math.floor(3600 / (h_per_count - 1));
-            req_lap_min = Math.ceil(3600 / (h_per_count));
-            //console.log("1h", h_per_count);
-            //console.log("最遅", req_lap_max, "最速", req_lap_min);
-            cupLength = cup_data[cup_data.length - eventId].data.dayLength.reduce(function (sum, element) {
-                return sum + element;
-            });
-            /* 推測ラップ・理論値計算 */
-            point_mission = 0;
-            if (cup_data[cup_data.length - eventId].eventId >= 39) {
-                point_mission = 60000;
-            };
-            output_html += `<tr>`;
-            output_html += `<td class="fw-bold" scope="row">推定最速ラップ</td>`;
-            output_html += `<td class="text-end fw-bold">（${h_per_count}周）${Math.floor(req_lap_min / 60)}:${("00" + req_lap_min % 60).slice(-2)}～${Math.floor(req_lap_max / 60)}:${("00" + req_lap_max % 60).slice(-2)}</td>`;
-            output_html += `</tr>`;
-            /*output_html += `<tr>`;
-            output_html += `<td class="fw-bold" scope="row">総合理論値（${cupLength}h）</td>`;
-            output_html += `<td class="text-end fw-bold">${(Math.floor((3600 * cupLength) /req_lap_min)*cup_data[cup_data.length - eventId].data.getPoint + point_mission).toLocaleString()} Pt</td>`;
-            output_html += `</tr>`;
-            output_html += `<tr>`;
-            output_html += `<td class="fw-bold" scope="row">デイリー理論値（${cup_data[cup_data.length - eventId].data.dayLength[1]}h）</td>`;
-            output_html += `<td class="text-end fw-bold">${(Math.floor((3600 * cup_data[cup_data.length - eventId].data.dayLength[1]) /req_lap_min)*cup_data[cup_data.length - eventId].data.getPoint + point_mission).toLocaleString()} Pt</td>`;
-            output_html += `</tr>`;*/
-        };
-        output_html += `</tbody>`;
-        output_html += `</table>`;
-
-        output_html += `</div>`;
-        output_html += `</div>`;
-        //
-
-
-    } else {
-        output_html += `<div class="accordion" id="accordion">`;
-        output_html += `<div class="accordion-item">`;
-        output_html += `<h2 class="accordion-header" id="headingOne">`;
-        output_html += `<button class="accordion-button collapsed bg-wiz text-white bg-gradient text-muted disabled" type="button" data-bs-toggle="collapse" data-bs-target="#collapse" aria-expanded="true" aria-controls="collapse">詳細</button>`;
-        output_html += `</h2>`;
-        output_html += `</div>`;
-        output_html += `</div>`;
+    // 1行分：左に項目名、右に値。sub があれば値の下に小さく補足
+    const row = function (label, value, sub) {
+        return `<div class="cd-row"><dt>${label}</dt>`
+            + `<dd><span class="cd-val">${value}</span>${sub ? `<span class="cd-sub">${sub}</span>` : ''}</dd></div>`;
+    };
+    const section = function (title, body, extra) {
+        return `<section class="cd-sec"><h3 class="cd-sec-title">${title}${extra || ''}</h3>${body}</section>`;
     };
 
-    output_html += `</div>`;
+    let html = '';
 
+    if (cup.eventId >= 24 && Array.isArray(d.border)) {
+        const quizzes = Array.isArray(d.eventQuiz) ? d.eventQuiz.filter(function (q) { return q; }) : [];
+        const hours = Array.isArray(d.dayLength) ? d.dayLength.reduce(function (s, h) { return s + h; }, 0) : 0;
+        const firstRow = (typeof overall_data !== 'undefined' ? overall_data : [])
+            .filter(function (o) { return o.eventId === cup.eventId; })
+            .map(function (o) { return (o.data || []).find(function (r) { return r.rank === 1; }); })[0];
+        const first = firstRow ? Number(firstRow.point) || 0 : 0;
 
-    output_html += `<div class="row g-0">`;
+        // 見出しにも主な情報を出しておく（閉じたままでもクイズ形式がわかる）
+        const summary = quizzes.length ? `<span class="cd-summary">${quizzes.map(escapeHtml).join('・')}</span>` : '';
 
-    const hasDailyData = daily_data.some(function (value) {
-        return value.eventId == eventId;
-    });
+        // --- ボーダー（data.border は [10位, 50位, 100位]）。補足に所要時間と対1位比率 ---
+        const borderRow = function (label, value) {
+            const subs = [];
+            if (num(value) && num(d.maxSpeed)) subs.push(`所要 ${(value / d.maxSpeed).toFixed(2)}h`);
+            if (num(value) && first > 0) subs.push(`対1位 ${(value / first * 100).toFixed(1)}%`);
+            return row(label, pt(value), subs.join('・'));
+        };
+        const borderBody = `<dl class="cd-list">`
+            + borderRow('総合1P<small>10位</small>', d.border[0])
+            + borderRow('総合ボード<small>50位</small>', d.border[1])
+            + borderRow('プラチナム<small>100位</small>', d.border[2])
+            + `</dl>`;
+        const borderLink = `<a class="cd-sec-link" href="border-data.html">一覧<i class="bi bi-chevron-right"></i></a>`;
 
-    output_html += `<div class="col-12 col-md-6 p-2">`;
-    output_html += `<button class="btn btn-primary bg-gradient w-100 ${eventId < 24 ? 'd-none' : ''}" data-bs-toggle="modal" data-bs-target="#modal-overall-table" onClick="createImg_overall()">総合ボード　画像化</button>`;
-    output_html += `</div>`;
+        // --- その他 ---
+        let lap = EMPTY;
+        let lapSub = '';
+        if (num(d.maxSpeed) && num(d.getPoint)) {
+            // 1時間に回れる周回数から、1周あたりのラップ（分:秒）の範囲を推定する
+            const perHour = Math.floor(d.maxSpeed / d.getPoint);
+            const lapMax = Math.floor(3600 / (perHour - 1));
+            const lapMin = Math.ceil(3600 / perHour);
+            const mmss = function (sec) { return `${Math.floor(sec / 60)}:${('0' + sec % 60).slice(-2)}`; };
+            lap = `${mmss(lapMin)}〜${mmss(lapMax)}`;
+            lapSub = `1時間あたり ${perHour}周`;
+        }
+        const otherBody = `<dl class="cd-list">`
+            + row('クイズ形式', quizzes.length ? quizzes.map(escapeHtml).join('・') : EMPTY)
+            + row('開催時間', hours > 0 ? `${hours}<span class="cd-unit">時間</span>` : EMPTY,
+                Array.isArray(d.dayLength) && d.dayLength.length > 1 ? d.dayLength.map(function (h) { return h + 'h'; }).join(' / ') : '')
+            + row('獲得ポイント', pt(d.getPoint), num(d.getPoint) ? '1周あたり' : '')
+            + row('最高時速', pt(d.maxSpeed), num(d.maxSpeed) ? '持ち越しあり' : '')
+            + row('推定最速ラップ', lap, lapSub)
+            + `</dl>`;
 
-    output_html += `<div class="col-12 col-md-6 p-2">`;
-    output_html += `<button class="btn btn-primary bg-gradient w-100 ${eventId < 24 || !hasDailyData ? 'd-none' : ''}" data-bs-toggle="modal" data-bs-target="#modal-daily-table" onClick="createImg_daily()">全体デイリー　画像化</button>`;
-    output_html += `</div>`;
+        html += `<div class="accordion cd-accordion" id="cup-detail">`
+            + `<div class="accordion-item bg-wiz border-wiz">`
+            + `<h2 class="accordion-header" id="cup-detail-heading">`
+            + `<button class="accordion-button bg-wiz bg-gradient text-white${wasOpen ? '' : ' collapsed'}" type="button" data-bs-toggle="collapse" data-bs-target="#cup-detail-panel" aria-expanded="${wasOpen}" aria-controls="cup-detail-panel">`
+            + `<i class="bi bi-info-circle me-2"></i>詳細${summary}</button>`
+            + `</h2>`
+            + `<div id="cup-detail-panel" class="accordion-collapse collapse${wasOpen ? ' show' : ''}" aria-labelledby="cup-detail-heading">`
+            + `<div class="accordion-body cd-body">`
+            + section('ボーダー', borderBody, borderLink)
+            + section('その他', otherBody)
+            + `</div></div></div></div>`;
+    } else {
+        // 第23回以前は詳細データなし：開けない見出しだけ出す
+        html += `<div class="accordion cd-accordion">`
+            + `<div class="accordion-item bg-wiz border-wiz">`
+            + `<h2 class="accordion-header">`
+            + `<button class="accordion-button collapsed bg-wiz bg-gradient text-white disabled cd-disabled" type="button" disabled>`
+            + `<i class="bi bi-info-circle me-2"></i>詳細<span class="cd-summary">データなし</span></button>`
+            + `</h2></div></div>`;
+    }
 
-    output_html += `</div>`;
-
-
-    $('.Info_Area').html(output_html);
+    $('.Info_Area').html(html);
 };
 
 //フィルター

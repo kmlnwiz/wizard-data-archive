@@ -6,7 +6,7 @@
  *
  *   view  : 'pt'    … ボーダーのポイントそのまま
  *           'time'  … 所要時間＝ボーダー ÷ 最高時速。開催時間全体のうち何％を走る必要があるか
- *           'ratio' … 対1位比率＝その列で最も高いボーダーを 100% としたときの割合
+ *           'ratio' … 対1位比率＝その回の総合1位の Pt を 100% としたときの割合（overall_data.js の rank 1）
  *   sort  : 'event' … 開催順 / '2' '1' '0' … data.border の添字（100位・50位・10位）
  *   order : 'desc' | 'asc'
  *
@@ -33,12 +33,12 @@ $(function () {
 
     // ---------- 値の前計算（データは変わらないので最初に一度だけ） ----------
 
-    // 列ごとの最高ボーダー（＝対1位比率の分母）
-    const topByCol = {};
-    COLUMNS.forEach(function (idx) {
-        topByCol[idx] = cups.reduce(function (max, cup) {
-            return Math.max(max, Number(cup.data.border[idx]) || 0);
-        }, 0);
+    // eventId → その回の総合1位の Pt（＝対1位比率の分母）。overall_data が無い・読めない回は登録しない
+    const firstById = {};
+    (typeof overall_data !== 'undefined' ? overall_data : []).forEach(function (overall) {
+        const first = (overall.data || []).find(function (row) { return row.rank === 1; });
+        const point = first ? Number(first.point) || 0 : 0;
+        if (point > 0) firstById[overall.eventId] = point;
     });
 
     // cup.eventId → { idx → { pt, hours, total, timeRate, topRate } }。データが無い項目は null
@@ -49,6 +49,7 @@ $(function () {
         const total = Array.isArray(d.dayLength)
             ? d.dayLength.reduce(function (s, h) { return s + (Number(h) || 0); }, 0)
             : 0;
+        const first = firstById[cup.eventId] || 0;
         const m = {};
         COLUMNS.forEach(function (idx) {
             const pt = Number(d.border[idx]) || 0;
@@ -59,7 +60,7 @@ $(function () {
                 hours: hours,
                 total: total > 0 ? total : null,
                 timeRate: hours !== null && total > 0 ? hours / total : null,
-                topRate: topByCol[idx] > 0 ? pt / topByCol[idx] : null,
+                topRate: first > 0 ? pt / first : null,
             };
         });
         metrics[cup.eventId] = m;
@@ -74,7 +75,7 @@ $(function () {
         return m.pt;
     }
 
-    // メーターの長さ（0〜1）。所要時間表示は「必要時間 ÷ 開催時間」、それ以外は対1位比率
+    // メーターの長さ（0〜1）。所要時間表示は「必要時間 ÷ 開催時間」、それ以外はその回の1位に対する比率
     function meterValue(m) {
         if (!m) return 0;
         const v = state.view === 'time' ? m.timeRate : m.topRate;
@@ -247,9 +248,9 @@ $(function () {
             note += '・所要時間＝ボーダー ÷ 最高時速（最高効率で周回し続けた場合の目安）'
                 + '・下段とメーターは開催時間全体に対する割合（並べ替えもこの割合）';
         } else if (state.view === 'ratio') {
-            note += '・対1位比率＝各列で最も高いボーダーを100%とした割合（メーターも同じ）';
+            note += '・対1位比率＝その回の総合1位のPtを100%とした割合（メーターも同じ）';
         } else {
-            note += '・メーターは各列で最も高いボーダーに対する割合・見出しをタップしても並べ替えできます';
+            note += '・メーターはその回の総合1位に対する割合・見出しをタップしても並べ替えできます';
         }
         note += '・「—」はデータなし';
         $('#border_note').text(note);

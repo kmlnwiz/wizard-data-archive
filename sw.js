@@ -7,7 +7,7 @@
  *
  * 内容を大きく変えたら VERSION を上げると、古いキャッシュが削除される。
  */
-const VERSION = 'v3';
+const VERSION = 'v6';
 const CACHE = `wizard-data-${VERSION}`;
 
 // インストール時に最低限オフラインで開けるようにしておくファイル

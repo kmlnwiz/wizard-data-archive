@@ -1235,7 +1235,7 @@ html {
     background-color: rgba(30, 0, 0, 0.92);
     color: white;
     border: 1px solid #d2b886;
-    border-radius: 0.5rem;
+    border-radius: var(--bdr-radius);
     font-variant-numeric: tabular-nums;
 }
 
@@ -1260,8 +1260,26 @@ html {
     white-space: nowrap;
 }
 
-.bdr-table thead th:first-child { border-top-left-radius: 0.5rem; }
-.bdr-table thead th:last-child { border-top-right-radius: 0.5rem; }
+/* 四隅のセルにも角丸を付ける。
+   セルの背景（見出し・並べ替え中の列・ホバー）は四角いので、付けないと表の角丸からはみ出す。
+   表の枠線（1px）の内側に収まるよう、半径は表より 1px 小さくする */
+.bdr-table {
+    --bdr-radius: 0.375rem;  /* ページ上の他の枠（rounded）と同じ */
+    --bdr-radius-inner: calc(var(--bdr-radius) - 1px);
+}
+
+/* 共通の「table { border-radius: 0.25rem !important; border-color: ... !important; }」（ファイル冒頭）に
+   上書きされると、外枠が 4px・薄いグレーになり、内側のセルの角丸（5px）の方が大きくなって角がズレる。
+   table.bdr-table の方が詳細度が高いので、同じ !important でもこちらが勝つ */
+table.bdr-table {
+    border-radius: var(--bdr-radius) !important;
+    border-color: #d2b886 !important;
+}
+
+.bdr-table thead th:first-child { border-top-left-radius: var(--bdr-radius-inner); }
+.bdr-table thead th:last-child { border-top-right-radius: var(--bdr-radius-inner); }
+.bdr-table tbody tr:last-child td:first-child { border-bottom-left-radius: var(--bdr-radius-inner); }
+.bdr-table tbody tr:last-child td:last-child { border-bottom-right-radius: var(--bdr-radius-inner); }
 
 .bdr-table thead th.bdr-active {
     background-color: #10234e;
@@ -1323,13 +1341,14 @@ html {
     text-align: right;
 }
 
-/* 行 */
-.bdr-table tbody tr {
+/* 行：背景は tr ではなく td に塗る（tr の背景はセルの角丸で切り取られず、角からはみ出すため） */
+.bdr-table tbody td {
     transition: background-color 0.15s;
 }
 
 @media (hover: hover) {
-    .bdr-table tbody tr:hover {
+    .bdr-table tbody tr:hover > td,
+    .bdr-table tbody tr:hover > td.bdr-active {
         background-color: rgba(16, 35, 78, 0.9);
     }
 }
@@ -1489,4 +1508,394 @@ html {
         max-width: 4.8rem;
         object-fit: contain;
     }
+}
+
+/* ================= 魔道杯詳細の「詳細」アコーディオン（cup-data.html） ================= */
+
+/* 角丸と枠線はページ上の他の枠（ロゴ・見出し：rounded＝0.375rem、border-2）に合わせる。
+   Bootstrap は見出しボタンの角丸を「外枠の半径 − 枠線の太さ」で自動計算するので、変数で渡す */
+.cd-accordion {
+    --bs-accordion-border-radius: 0.375rem;
+    --bs-accordion-border-width: 2px;
+    --bs-accordion-inner-border-radius: calc(0.375rem - 2px);
+}
+
+.cd-accordion .accordion-item {
+    overflow: hidden;
+}
+
+.cd-accordion .accordion-button {
+    font-weight: bold;
+    box-shadow: none;
+}
+
+/* 見出し右側の要約（クイズ形式など）。長いときは省略記号で切る */
+.cd-summary {
+    margin-left: 0.75rem;
+    margin-right: 0.5rem;
+    padding: 0.05rem 0.6rem;
+    border: 1px solid rgba(210, 184, 134, 0.6);
+    border-radius: 999px;
+    font-size: 0.75em;
+    font-weight: normal;
+    color: #d2b886;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+.cd-disabled {
+    opacity: 0.6;
+}
+
+/* 本体：枠で囲まず、2つの欄（ボーダー・その他）を並べる。
+   区切りは欄の間の縦線1本（スマホでは横線1本）だけにして、線を減らす */
+.cd-body {
+    display: grid;
+    grid-template-columns: 1fr;
+    padding: 0;
+    border-top: 2px solid #d2b886;
+    color: white;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 768px) {
+    .cd-body { grid-template-columns: 1fr 1fr; }
+}
+
+.cd-sec {
+    padding: 0.4rem 0.75rem 0.5rem;
+    min-width: 0;
+}
+
+.cd-sec + .cd-sec {
+    border-top: 1px solid rgba(210, 184, 134, 0.35);
+}
+
+@media (min-width: 768px) {
+    .cd-sec + .cd-sec {
+        border-top: none;
+        border-left: 1px solid rgba(210, 184, 134, 0.35);
+    }
+}
+
+/* 欄の見出し：背景や枠は付けず、小さな金色の文字だけ */
+.cd-sec-title {
+    display: flex;
+    align-items: center;
+    margin: 0 0 0.15rem;
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: #d2b886;
+    letter-spacing: 0.05em;
+}
+
+.cd-sec-link {
+    margin-left: auto;
+    font-weight: normal;
+    color: #d2b886;
+    text-decoration: none;
+}
+
+.cd-sec-link:hover {
+    color: #ffd84d;
+    text-decoration: underline;
+}
+
+/* 項目名と値の一覧：行の区切り線は付けず、余白だけで分ける */
+.cd-list {
+    margin: 0;
+}
+
+.cd-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.2rem 0;
+}
+
+.cd-row dt {
+    font-size: 0.85rem;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.cd-row dt small {
+    margin-left: 0.35em;
+    font-weight: normal;
+    color: #d2b886;
+}
+
+.cd-row dd {
+    margin: 0;
+    text-align: right;
+    line-height: 1.2;
+    min-width: 0;
+}
+
+.cd-val {
+    display: block;
+    font-weight: bold;
+}
+
+.cd-sub {
+    display: block;
+    font-size: 0.7rem;
+    color: #d2b886;
+    white-space: nowrap;
+}
+
+.cd-unit {
+    margin-left: 0.2em;
+    font-size: 0.75em;
+    font-weight: normal;
+    opacity: 0.8;
+}
+
+.cd-empty {
+    opacity: 0.45;
+    font-weight: normal;
+}
+
+/* 開けない見出しには開閉の矢印を出さない */
+.cd-disabled::after {
+    display: none;
+}
+
+/* ================= デッキ表示（js/Deck.js：デッキページ・魔道杯詳細・個人成績・デッキ一覧で共通） ================= */
+/* 各デッキの左端に「何で入賞したか」を大きく出す（総合ボードと同じ見せ方） */
+
+/* 魔道杯の見出し：ロゴ（小）＋魔道杯名＋開催回・日付 */
+.dk-cup {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0.75rem 0 0.4rem;
+    padding: 0.3rem 0.6rem;
+    background-color: rgba(30, 0, 0, 0.9);
+    border: 2px solid #d2b886;
+    border-radius: 0.375rem;
+    color: white;
+    text-decoration: none;
+}
+
+.dk-cup img {
+    height: 40px;
+    width: auto;
+    flex: none;
+}
+
+.dk-cup-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+}
+
+.dk-cup-name {
+    font-weight: bold;
+    font-size: 0.9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dk-cup-date {
+    font-size: 0.72rem;
+    color: #d2b886;
+}
+
+@media (hover: hover) {
+    .dk-cup:hover {
+        background-color: rgba(16, 35, 78, 0.9);
+        color: white;
+    }
+}
+
+/* デッキの並び：スマホ1列・タブレット2列・PC3列 */
+.dk-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+}
+
+@media (min-width: 768px) {
+    .dk-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 1200px) {
+    .dk-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* デッキ1つ：左端の結果欄＋本体 */
+.dk-deck {
+    display: grid;
+    grid-template-columns: 3.2rem 1fr;
+    background-color: rgba(30, 0, 0, 0.9);
+    border: 1px solid #d2b886;
+    border-radius: 0.375rem;
+    overflow: hidden;
+    color: white;
+}
+
+/* 左端の結果欄。文字は折り返さず、文字数ごとの大きさで欄の幅（3.2rem）に1行で収める */
+.dk-rank {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 1.9rem;
+    line-height: 1;
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+    border-right: 1px solid rgba(210, 184, 134, 0.35);
+    background-color: rgba(0, 0, 0, 0.25);
+}
+
+.dk-rank small {
+    margin-top: 0.2rem;
+    font-size: 0.6rem;
+    font-weight: bold;
+    color: #d2b886;
+    white-space: nowrap;
+}
+
+.dk-r1 { color: #ffd84d; }
+.dk-r2 { color: #dfe5ec; }
+.dk-r3 { color: #f0a46c; }
+.dk-rd { color: #8fc7ff; }
+.dk-rd.dk-multi { font-size: 1.15rem; }                                  /* 「2・4」「1〜4」 */
+.dk-rd.dk-multi-long { font-size: 0.78rem; letter-spacing: -0.06em; }    /* 「1・3・4」 */
+.dk-rp { color: #d2b886; font-size: 1.05rem; }                           /* 「1P」 */
+.dk-rp.dk-sm { font-size: 0.78rem; letter-spacing: -0.05em; }            /* 「表彰台」 */
+.dk-rn { color: #777; font-size: 1.1rem; }
+
+.dk-body {
+    padding: 0.3rem 0.45rem 0.4rem;
+    min-width: 0;
+}
+
+/* 名前・バッジ・難易度の行。入りきらないときはバッジを次の行へ折り返す（名前が潰れないように） */
+.dk-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem 0.3rem;
+    margin-bottom: 0.25rem;
+}
+
+.dk-name {
+    flex: 1 1 6em;
+    min-width: 0;
+    font-weight: bold;
+    font-size: 0.9rem;
+    color: white;
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dk-name:hover {
+    color: white;
+}
+
+.dk-name-none {
+    opacity: 0.5;
+    font-weight: normal;
+}
+
+.dk-level {
+    flex: none;
+    font-size: 0.72rem;
+    color: #d2b886;
+    white-space: nowrap;
+}
+
+.dk-tag {
+    flex: none;
+    padding: 0.05rem 0.45rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: bold;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.dk-tag-1 { background-color: #ffd84d; color: #3a2a00; }
+.dk-tag-2 { background-color: #dfe5ec; color: #26303a; }
+.dk-tag-3 { background-color: #f0a46c; color: #3a1a00; }
+.dk-tag-day { background-color: rgba(16, 35, 78, 0.95); border-color: rgba(210, 184, 134, 0.6); color: white; }
+.dk-tag-1p { border-color: #d2b886; color: #d2b886; }
+.dk-tag-podium { border-color: #8fc7ff; color: #8fc7ff; }
+
+/* 精霊5体：デッキの幅いっぱいに5等分して並べる。画像（精霊・枠・EX-AS）は同じ位置に重ねる */
+.dk-cards {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
+}
+
+.dk-card {
+    position: relative;
+    display: block;
+    aspect-ratio: 1;
+}
+
+.dk-card img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.dk-card-open {
+    cursor: pointer;
+    transition: transform 0.1s;
+}
+
+@media (hover: hover) {
+    .dk-card-open:hover {
+        transform: scale(1.05);
+        z-index: 1;
+    }
+}
+
+.dk-card-open:focus-visible {
+    outline: 2px solid #ffe680;
+    outline-offset: 1px;
+}
+
+/* もっと見る：開いた中身はボタンの上に出し、ボタンは常に一番下 */
+.dk-more-body {
+    margin-top: 0.3rem;
+}
+
+.dk-more {
+    display: block;
+    width: 100%;
+    margin-top: 0.3rem;
+    padding: 0.4rem;
+    background-color: rgba(30, 0, 0, 0.6);
+    border: 1px solid #d2b886;
+    border-radius: 0.375rem;
+    color: #d2b886;
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+
+@media (hover: hover) {
+    .dk-more:hover {
+        background-color: rgba(16, 35, 78, 0.9);
+        color: white;
+    }
+}
+
+.dk-more.collapsed .dk-more-close,
+.dk-more:not(.collapsed) .dk-more-open {
+    display: none;
 }

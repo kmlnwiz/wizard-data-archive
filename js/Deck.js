@@ -23,90 +23,116 @@ const DeckView = (() => {
     let generation = 0;
     let observer = null;
 
-    // 結果タグ（result の番号 → 表示名）
-    const RESULT_TAGS = [[1, '総合1位'], [2, '総合2位'], [3, '総合3位'], [4, '1日目'], [5, '2日目'], [6, '3日目'], [7, '4日目']];
-    const RESULT_TAGS_1P = [[8, '総合1P'], [9, '全体D表彰台']];
+    /*
+     * 表示のしかた（案E：順位を大きく）
+     *
+     * 各デッキの左端に「何で入賞したか」を大きく出す。
+     *   総合1〜3位       … 金・銀・銅の 1 / 2 / 3（下に「総合」）
+     *   全体デイリーのみ … 青の日目（例：2、2・4、1〜4。下に「日目」）
+     *   総合1P           … 1P
+     *   全体デイリー表彰台 … 表彰台
+     * 左端に出しきれない結果（例：総合1位＋デイリー2日目のデイリー分）だけを、名前の横にバッジで出す。
+     *
+     * data の result の番号：1〜3＝総合順位、4〜7＝1〜4日目のデイリー、8＝総合1P、9＝全体デイリー表彰台
+     */
 
-    const rowColsClass = (count) => {
-        if (count <= 1) return 'row g-1';
-        if (count <= 2) return 'row row-cols-md-2 g-1';
-        if (count <= 3) return 'row row-cols-md-2 row-cols-xl-3 g-1';
-        return 'row row-cols-md-2 row-cols-xl-3 row-cols-xxl-4 g-1';
+    const daysOf = (deck) => deck.result.filter((r) => r >= 4 && r <= 7).map((r) => r - 3).sort((a, b) => a - b);
+    const topOf = (deck) => [1, 2, 3].find((r) => deck.result.includes(r));
+
+    // 日目の表記：3日以上連続なら「1〜4」、それ以外は「2・4」「1・3・4」
+    const daysLabel = (days) => (days.length >= 3 && days[days.length - 1] - days[0] === days.length - 1)
+        ? `${days[0]}〜${days[days.length - 1]}`
+        : days.join('・');
+
+    /** 左端の欄。shows には、ここに出した結果の番号を入れて返す（バッジと重複させないため） */
+    const rankCell = (deck) => {
+        const top = topOf(deck);
+        if (top) return { html: `<div class="dk-rank dk-r${top}">${top}<small>総合</small></div>`, shows: [1, 2, 3] };
+        const days = daysOf(deck);
+        if (days.length) {
+            const label = daysLabel(days);
+            // 文字数に応じて大きさを変え、欄の幅に1行で収める
+            const size = label.length <= 1 ? '' : label.length <= 3 ? ' dk-multi' : ' dk-multi-long';
+            return { html: `<div class="dk-rank dk-rd${size}">${label}<small>日目</small></div>`, shows: [4, 5, 6, 7] };
+        }
+        if (deck.result.includes(8)) return { html: `<div class="dk-rank dk-rp">1P<small>総合</small></div>`, shows: [8] };
+        if (deck.result.includes(9)) return { html: `<div class="dk-rank dk-rp dk-sm">表彰台<small>全体D</small></div>`, shows: [9] };
+        return { html: `<div class="dk-rank dk-rn">—</div>`, shows: [] };
+    };
+
+    /** 名前の横のバッジ（左端に出していない結果だけ） */
+    const badges = (deck, shows) => {
+        const out = [];
+        const top = topOf(deck);
+        if (top && !shows.includes(top)) out.push(`<span class="dk-tag dk-tag-${top}">総合${top}位</span>`);
+        const days = daysOf(deck);
+        if (days.length && !shows.includes(4)) out.push(`<span class="dk-tag dk-tag-day">デイリー ${daysLabel(days)}日目</span>`);
+        if (deck.result.includes(8) && !shows.includes(8)) out.push(`<span class="dk-tag dk-tag-1p">総合1P</span>`);
+        if (deck.result.includes(9) && !shows.includes(9)) out.push(`<span class="dk-tag dk-tag-podium">全体D表彰台</span>`);
+        return out.join('');
     };
 
     /** 精霊1枚（押すと詳細） */
     const cardHtml = (deck, k) => {
         const id = deck.card[k];
         if (id === undefined) {
-            return `<div class="m-1 p-0 d-inline-block">`
-                + `<img class="deck-data-img position-absolute" src="../img/materials/frame_undefined.png" alt="" loading="lazy"/>`
-                + `<img class="deck-data-img" src="../img/materials/card_undefined.png" alt="" loading="lazy"/>`
-                + `</div>`;
+            return `<span class="dk-card">`
+                + `<img src="../img/materials/card_undefined.png" alt="" loading="lazy">`
+                + `<img src="../img/materials/frame_undefined.png" alt="" loading="lazy">`
+                + `</span>`;
         }
         const index = cards.push({ id, frame: deck.frame[k], name: deck.cardName[k] }) - 1;
-        const open = `data-deck-card="${index}" role="button" tabindex="0" aria-label="${esc(deck.cardName[k])}"`;
         // 元の判定と同じ（is_EX があり、その精霊が false でなければ EX）
         const isEx = deck.is_EX != undefined && deck.is_EX[k] != false;
-        if (isEx) {
-            return `<div class="m-1 p-0 d-inline-block">`
-                + `<img class="deck-data-img-exas position-absolute" src="../img/materials/EX-AS.png" ${open} alt="" loading="lazy"/>`
-                + `<img class="deck-data-img-frame-ex position-absolute" src="${FRAME_URL(deck.frame[k])}" alt="" loading="lazy">`
-                + `<img class="deck-data-img-card-ex" src="${CARD_URL(id)}" ${NO_DRAG} alt="" loading="lazy"/>`
-                + `</div>`;
-        }
-        return `<div class="m-1 p-0 d-inline-block">`
-            + `<img class="deck-data-img-frame position-absolute" src="${FRAME_URL(deck.frame[k])}" ${open} alt="" loading="lazy">`
-            + `<img class="deck-data-img-card" src="${CARD_URL(id)}" ${NO_DRAG} alt="" loading="lazy"/>`
-            + `</div>`;
+        return `<span class="dk-card dk-card-open" data-deck-card="${index}" role="button" tabindex="0" aria-label="${esc(deck.cardName[k])}" title="${esc(deck.cardName[k])}">`
+            + `<img src="${CARD_URL(id)}" ${NO_DRAG} alt="" loading="lazy">`
+            + `<img src="${FRAME_URL(deck.frame[k])}" alt="" loading="lazy">`
+            + (isEx ? `<img src="../img/materials/EX-AS.png" alt="EX-AS" loading="lazy">` : '')
+            + `</span>`;
     };
 
-    const resultTags = (deck) => {
-        const tags = (deck.result.includes(8) || deck.result.includes(9)) ? RESULT_TAGS_1P : RESULT_TAGS;
-        return tags.map(([no, label], i) => {
-            const on = deck.result.includes(no);
-            return `<div class="col m-0 p-0 small-2 border-wiz border-top${i ? ' border-start' : ''} ${on ? 'bg-wiz-blue' : 'text-muted'}">${label}</div>`;
-        }).join('');
-    };
-
-    /** デッキ1つ（精霊5枚 + 掲載者 + 結果タグ） */
+    /** デッキ1つ（左端の結果 ＋ 名前・バッジ・難易度 ＋ 精霊5枚） */
     const deckHtml = (deck) => {
-        const out = [];
-        out.push(`<div class="d-flex flex-column mt-0">`);
-        out.push(`<div class="my-1 p-0 h-100 border border-wiz border-1 deck-data rounded d-flex flex-column overflow-hidden">`);
-        out.push(`<div class="mx-auto">`);
-        for (let k = 0; k < 5; k++) out.push(cardHtml(deck, k));
-        out.push(`</div>`);
-
-        out.push(`<div class="container-fluid border-top border-2 border-wiz p-0">`);
-        out.push(`<div class="row m-0 fw-bold text-center">`);
-        out.push(`<div class="col m-0 p-0">${deck.desc === undefined ? '覇級' : esc(deck.desc)}</div>`);
+        const rank = rankCell(deck);
         const hasUser = deck.userName !== undefined && deck.userName !== '';
-        if (hasUser) {
-            out.push(`<div class="col m-0 p-0 border-start border-wiz text-truncate">`
-                + `<a href="user-result.html?user=${encodeURIComponent(deck.alias)}" class="text-white text-decoration-none ranking-name">${esc(deck.userName)}</a>`
-                + `</div>`);
-        }
-        out.push(`</div>`);
-        if (hasUser) {
-            out.push(`<div class="row m-0 p-0 fw-bold text-center">${resultTags(deck)}</div>`);
-        }
-        out.push(`</div>`);
-        out.push(`</div>`);
-        out.push(`</div>`);
-        return out.join('');
+        const name = hasUser
+            ? `<a href="user-result.html?user=${encodeURIComponent(deck.alias)}" class="dk-name ranking-name">${esc(deck.userName)}</a>`
+            : `<span class="dk-name dk-name-none">掲載者なし</span>`;
+        let html = `<div class="dk-deck">${rank.html}<div class="dk-body">`;
+        html += `<div class="dk-meta">${name}${badges(deck, rank.shows)}<span class="dk-level">${deck.desc === undefined ? '覇級' : esc(deck.desc)}</span></div>`;
+        html += `<div class="dk-cards">`;
+        for (let k = 0; k < 5; k++) html += cardHtml(deck, k);
+        html += `</div></div></div>`;
+        return html;
     };
 
-    const deckGroupHtml = (decks) => `<div class="${rowColsClass(decks.length)}">${decks.map(deckHtml).join('')}</div>`;
+    /**
+     * 並び順：見出しでは分けず「総合の入賞 → デイリーのみ（日目の順）→ 1P・表彰台」の順に1つの並びにする。
+     * 同じ組の中は元データの順（sort は安定なので、同じ値どうしの順は崩れない）
+     */
+    const groupOf = (deck) => {
+        if (topOf(deck) || !deck.userName) return 0;
+        if (daysOf(deck).length) return 1;
+        return 2;
+    };
+    const ordered = (decks) => decks.slice().sort((a, b) => {
+        const ga = groupOf(a), gb = groupOf(b);
+        if (ga !== gb) return ga - gb;
+        return ga === 1 ? daysOf(a)[0] - daysOf(b)[0] : 0;
+    });
 
-    /** 魔道杯1つ分（ロゴ + デッキ一覧 + 「もっと見る」） */
-    const cupHtml = (cup, isFirst) => {
+    const deckGroupHtml = (decks) => `<div class="dk-grid">${ordered(decks).map(deckHtml).join('')}</div>`;
+
+    /** 魔道杯1つ分（見出し ＋ デッキ一覧 ＋ 「もっと見る」） */
+    const cupHtml = (cup) => {
         const out = [];
-        if (!isFirst) out.push(`<hr>`);
         const info = cup_data[cup_data.length - cup.eventId];
-        const logo = info ? info.data.eventImg : '';
-        out.push(`<a href="cup-data.html?id=${cup.eventId}" class="mt-3 mb-1 p-2 border border-2 border-wiz cup-list rounded d-flex flex-row text-decoration-none text-dark">`
-            + `<img class="mx-auto d-block deck-data-logoImg" src="../img/logoImg/${logo}.png" alt="${info ? esc(info.data.eventName) : ''}" ${NO_DRAG} loading="lazy"/>`
-            + `</a>`);
+        const d = info ? info.data : {};
+        const date = Array.isArray(d.eventDate) && d.eventDate[0] ? `・${d.eventYear}/${String(d.eventDate[0]).split(' ')[0]}〜` : '';
+        out.push(`<a href="cup-data.html?id=${cup.eventId}" class="dk-cup">`
+            + `<img src="../img/logoImg/${d.eventImg}.png" alt="" ${NO_DRAG} loading="lazy">`
+            + `<span class="dk-cup-text"><span class="dk-cup-name">${esc(d.eventName)}</span>`
+            + `<span class="dk-cup-date">第${cup.eventId}回${date}</span></span></a>`);
 
         let shown = cup.data.filter((x) => x.collapse !== true);
         let hidden = cup.data.filter((x) => x.collapse === true);
@@ -117,9 +143,11 @@ const DeckView = (() => {
 
         out.push(deckGroupHtml(shown));
         if (hidden.length) {
-            // 総合4位~10位、全体表彰台
-            out.push(`<button class="btn btn-primary bg-gradient w-100 mb-1" type="button" data-bs-toggle="collapse" data-bs-target="#deck${cup.eventId}" aria-expanded="false" aria-controls="deck${cup.eventId}">もっと見る</button>`);
-            out.push(`<div class="collapse" id="deck${cup.eventId}">${deckGroupHtml(hidden)}</div>`);
+            // 総合1P・全体デイリー表彰台など。開いた中身はボタンの上に出し、ボタンは常に一番下に置く
+            out.push(`<div class="collapse" id="deck${cup.eventId}"><div class="dk-more-body">${deckGroupHtml(hidden)}</div></div>`);
+            out.push(`<button class="dk-more collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#deck${cup.eventId}" aria-expanded="false" aria-controls="deck${cup.eventId}">`
+                + `<span class="dk-more-open">もっと見る（${hidden.length}件）<i class="bi bi-chevron-down ms-1"></i></span>`
+                + `<span class="dk-more-close">閉じる<i class="bi bi-chevron-up ms-1"></i></span></button>`);
         }
         return out.join('');
     };
@@ -202,7 +230,7 @@ const DeckView = (() => {
         const appendChunk = (size) => {
             const end = Math.min(list.length, next + size);
             const html = [];
-            for (let i = next; i < end; i++) html.push(cupHtml(list[i], i === 0));
+            for (let i = next; i < end; i++) html.push(cupHtml(list[i]));
             next = end;
             $area.find('.deck-more').before(html.join(''));
             if (next >= list.length) $area.find('.deck-more').remove();
