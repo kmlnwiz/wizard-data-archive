@@ -8,7 +8,7 @@ cup_data = [{
         dayLength: [8, 20, 20, 12],
         eventQuiz: ["四択"],
         border: [32034276, 20738174, 16357100],
-        maxSpeed: 540000,
+        maxSpeed: 580500,
         getPoint: 13500
     }
 }, {
