@@ -174,13 +174,16 @@ body {
 @container (min-width: 768px) { .e-grid { grid-template-columns: 1fr 1fr; } }
 @container (min-width: 1100px) { .e-grid { grid-template-columns: 1fr 1fr 1fr; } }
 .e-deck { display: grid; grid-template-columns: 3.2rem 1fr; background: var(--wiz); border: 1px solid var(--gold); border-radius: var(--radius); overflow: hidden; }
-.e-rank { display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 1.9rem; line-height: 1; border-right: 1px solid var(--line); background: rgba(0,0,0,0.25); }
+.e-rank { display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 1.9rem; line-height: 1; white-space: nowrap; letter-spacing: -0.02em; border-right: 1px solid var(--line); background: rgba(0,0,0,0.25); }
 .e-rank small { font-size: 0.6rem; font-weight: bold; margin-top: 0.2rem; color: var(--gold); }
 .e-rank.r1 { color: #ffd84d; } .e-rank.r2 { color: #dfe5ec; } .e-rank.r3 { color: #f0a46c; }
 .e-rank.rd { color: #8fc7ff; }
 .e-rank.rd.multi { font-size: 1.15rem; }
  .e-rank.rp { color: var(--gold); font-size: 1.1rem; } .e-rank.rn { color: #777; font-size: 1.1rem; }
-.e-rank.rp.sm { font-size: 0.8rem; }
+/* 「表彰台」「1P」は欄の幅（3.2rem）に1行で収まる大きさにする */
+.e-rank.rp { font-size: 1.05rem; }
+.e-rank.rp.sm { font-size: 0.78rem; letter-spacing: -0.05em; }
+.e-rank small { white-space: nowrap; }
 .e-body { padding: 0.3rem 0.45rem 0.4rem; min-width: 0; }
 .e-meta { display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.25rem; }
 .e-meta .name { font-weight: bold; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: auto; }
