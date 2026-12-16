@@ -138,6 +138,71 @@ body {
 .c-top .lv { font-size: 0.72rem; color: var(--gold); white-space: nowrap; }
 .c-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 5px; }
 .c-cards .card { width: 100%; }
+
+/* ============ 案D：表（テーブル）型 ============ */
+.d-panel { margin: 0 0 0.75rem; background: var(--wiz); border: 1px solid var(--gold); border-radius: var(--radius); overflow: hidden; }
+.d-head { display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0.6rem; background: var(--wiz-solid); }
+.d-head img { height: 36px; }
+.d-head .t { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.d-head .t b { font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-head .t small { font-size: 0.72rem; color: var(--gold); }
+.d-row { display: grid; grid-template-columns: 6.5rem 1fr; align-items: center; gap: 0.5rem; padding: 0.35rem 0.6rem; border-top: 1px solid var(--line); }
+.d-th { background: #1a0505; font-size: 0.72rem; color: var(--gold); font-weight: bold; padding-top: 0.2rem; padding-bottom: 0.2rem; border-top: 2px solid var(--gold); }
+.d-res { display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; min-width: 0; }
+.d-res .tag { white-space: normal; text-align: left; }
+.d-res .name { font-weight: bold; font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.d-cards { display: flex; gap: 3px; --card: 48px; }
+.d-col-name, .d-col-lv { display: none; }
+@container (min-width: 768px) {
+  .d-row { grid-template-columns: 9rem 10rem auto 1fr; }
+  .d-res .name { display: none; }
+  .d-col-name { display: block; font-weight: bold; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .d-col-lv { display: block; text-align: right; font-size: 0.8rem; color: var(--gold); }
+  .d-cards { --card: 52px; }
+}
+.d-more { display: block; width: 100%; padding: 0.4rem; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--gold); font: inherit; font-size: 0.85rem; font-weight: bold; cursor: pointer; }
+.d-more:hover { background: var(--blue); color: white; }
+
+/* ============ 案E：順位番号を大きく（総合ボードと同じ見せ方） ============ */
+.e-cup { display: flex; align-items: center; gap: 0.6rem; margin: 1rem 0 0.4rem; padding: 0.3rem 0.6rem; background: var(--wiz); border: 2px solid var(--gold); border-radius: var(--radius); }
+.e-cup img { height: 40px; }
+.e-cup .t { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.e-cup b { font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.e-cup small { font-size: 0.72rem; color: var(--gold); }
+.e-sec { margin: 0.5rem 0 0.25rem; font-size: 0.75rem; font-weight: bold; color: #f0e4cc; letter-spacing: 0.05em; }
+.e-grid { display: grid; grid-template-columns: 1fr; gap: 0.3rem; }
+@container (min-width: 768px) { .e-grid { grid-template-columns: 1fr 1fr; } }
+@container (min-width: 1100px) { .e-grid { grid-template-columns: 1fr 1fr 1fr; } }
+.e-deck { display: grid; grid-template-columns: 3rem 1fr; background: var(--wiz); border: 1px solid var(--gold); border-radius: var(--radius); overflow: hidden; }
+.e-rank { display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 1.9rem; line-height: 1; border-right: 1px solid var(--line); background: rgba(0,0,0,0.25); }
+.e-rank small { font-size: 0.6rem; font-weight: bold; margin-top: 0.2rem; color: var(--gold); }
+.e-rank.r1 { color: #ffd84d; } .e-rank.r2 { color: #dfe5ec; } .e-rank.r3 { color: #f0a46c; }
+.e-rank.rd { color: #8fc7ff; font-size: 1.1rem; } .e-rank.rp { color: var(--gold); font-size: 1.1rem; } .e-rank.rn { color: #777; font-size: 1.1rem; }
+.e-body { padding: 0.3rem 0.45rem 0.4rem; min-width: 0; }
+.e-meta { display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.25rem; }
+.e-meta .name { font-weight: bold; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: auto; }
+.e-meta .lv { font-size: 0.72rem; color: var(--gold); white-space: nowrap; }
+.e-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+.e-cards .card { width: 100%; }
+
+/* ============ 案F：コンパクト（一覧性重視） ============ */
+.f-cup { display: flex; align-items: center; gap: 0.5rem; margin: 0.8rem 0 0.3rem; padding: 0 0.2rem 0.25rem; border-bottom: 2px solid var(--gold); }
+.f-cup img { height: 30px; }
+.f-cup b { font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.f-cup small { margin-left: auto; font-size: 0.7rem; color: var(--gold); white-space: nowrap; }
+.f-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; }
+@container (min-width: 768px) { .f-grid { grid-template-columns: repeat(3, 1fr); } }
+@container (min-width: 1000px) { .f-grid { grid-template-columns: repeat(4, 1fr); } }
+.f-deck { position: relative; background: var(--wiz); border-radius: 4px; overflow: hidden; border-left: 4px solid #555; }
+.f-deck.r1 { border-left-color: #ffd84d; } .f-deck.r2 { border-left-color: #dfe5ec; } .f-deck.r3 { border-left-color: #f0a46c; }
+.f-deck.rd { border-left-color: #4d7fd1; } .f-deck.rp { border-left-color: var(--gold); }
+.f-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; }
+.f-cards .card { width: 100%; }
+.f-meta { display: flex; align-items: center; gap: 0.25rem; padding: 0.15rem 0.35rem; font-size: 0.72rem; }
+.f-meta .name { font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: auto; }
+.f-meta .short { white-space: nowrap; color: var(--gold); font-weight: bold; }
+.f-legend { display: flex; flex-wrap: wrap; gap: 0.6rem; font-size: 0.72rem; color: #f0e4cc; margin: 0.25rem 0 0; }
+.f-legend i { display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.2rem; vertical-align: -1px; border-radius: 2px; }
 </style>
 </head>
 <body>
@@ -148,6 +213,9 @@ body {
     <button data-v="a">案A</button>
     <button data-v="b">案B</button>
     <button data-v="c">案C</button>
+    <button data-v="d">案D</button>
+    <button data-v="e">案E</button>
+    <button data-v="f">案F</button>
   </div>
   <div class="seg" id="width">
     <button data-v="pc" class="on">PC幅</button>
@@ -184,12 +252,24 @@ const DESC = {
     '精霊画像をカードの幅に合わせて拡大（スマホでは今より大きく見やすい）',
     '魔道杯は細い見出しバー（ロゴ小＋名前＋日付）',
     '結果タグは該当分だけバッジで見出しに表示' ] },
+  d: { t: '案D：表（テーブル）型', p: 'ボーダーページと同じく、1デッキ＝1行の表にします。', li: [
+    'PCは「結果｜掲載者｜精霊5体｜難易度」の列にそろうので、上から順に比べやすい',
+    'スマホは「結果・名前」の列と精霊の2列にして、1デッキの高さを低く',
+    '縦に長いリストになるので、たくさん見比べたいときに向く' ] },
+  e: { t: '案E：順位を大きく表示（総合ボードと同じ見せ方）', p: '左端に大きな順位番号を置き、魔道杯ページの総合ボードと見た目をそろえます。', li: [
+    '総合1〜3位は金・銀・銅の大きな数字、デイリーのみは「D」、1Pは「1P」',
+    'デッキを「総合上位」「デイリー上位」「総合1P・全体表彰台」の見出しで分ける',
+    '精霊はカード幅いっぱいに並べる（案Cと同じ）' ] },
+  f: { t: '案F：コンパクト（一覧性重視）', p: '文字を最小限にして、1画面にできるだけ多くのデッキを並べます。', li: [
+    'スマホでも2列、PCは4列。精霊は隙間なく並べる',
+    '結果は左端の色の帯（金・銀・銅・青）と「1位」「D1-4」の短い表記だけ',
+    '魔道杯の見出しは下線だけの細いもの。デッキ一覧ページ（検索結果が多い）に向く' ] },
 };
 
-function tagsOf(deck) {
+function tagsOf(deck, skipTop) {
   const map = { 1: ['総合1位', 'tag-1'], 2: ['総合2位', 'tag-2'], 3: ['総合3位', 'tag-3'], 4: ['1日目', 'tag-day'], 5: ['2日目', 'tag-day'], 6: ['3日目', 'tag-day'], 7: ['4日目', 'tag-day'], 8: ['総合1P', 'tag-1p'], 9: ['全体D表彰台', 'tag-podium'] };
   const days = deck.result.filter((r) => r >= 4 && r <= 7).map((r) => r - 3);
-  const out = deck.result.filter((r) => r < 4 || r > 7).map((r) => `<span class="tag ${map[r][1]}">${map[r][0]}</span>`);
+  const out = deck.result.filter((r) => (r < 4 && !skipTop) || r > 7).map((r) => `<span class="tag ${map[r][1]}">${map[r][0]}</span>`);
   // 日目は1つにまとめる（例：デイリー 1・2・3・4日目）
   if (days.length) out.push(`<span class="tag tag-day">デイリー ${days.join('・')}日目</span>`);
   return out.join('');
@@ -218,6 +298,7 @@ const moreBlock = (hidden, cls, inner) => {
   return `<button class="${cls}" onclick="const e=document.getElementById('${id}');e.hidden=!e.hidden;this.textContent=e.hidden?'もっと見る（${hidden.length}件）':'閉じる'">もっと見る（${hidden.length}件）</button>`
     + `<div id="${id}" hidden>${inner}</div>`;
 };
+const who = (x) => x.userName ? esc(x.userName) : '<span style="opacity:.5">掲載者なし</span>';
 const cupTitle = (cup) => `第${cup.eventId}回・${cup.year}/${cup.date}〜`;
 
 const R = {
@@ -259,6 +340,62 @@ const R = {
     const grid = (list) => `<div class="c-grid">${list.map(deck).join('')}</div>`;
     return `<div class="c-cup"><img src="${LOGOS[cup.img]}"><span class="t"><b>${esc(cup.name)}</b><small>${cupTitle(cup)}</small></span></div>`
       + grid(shown) + moreBlock(hidden, 'more-btn', `<div style="margin-top:.4rem">${grid(hidden)}</div>`);
+  },
+  d(cup) {
+    const [shown, hidden] = split(cup);
+    const row = (x) => `<div class="d-row"><div class="d-res">${tagsOf(x) || '<span style="opacity:.5;font-size:.75rem">—</span>'}<span class="name">${who(x)}</span></div>`
+      + `<div class="d-col-name">${who(x)}</div><div class="d-cards">${cards(x)}</div><div class="d-col-lv">${level(x)}</div></div>`;
+    const th = `<div class="d-row d-th"><div>結果</div><div class="d-col-name" style="font-size:inherit;font-weight:inherit">掲載者</div><div>デッキ</div><div class="d-col-lv">難易度</div></div>`;
+    return `<section class="d-panel"><div class="d-head"><img src="${LOGOS[cup.img]}"><span class="t"><b>${esc(cup.name)}</b><small>${cupTitle(cup)}</small></span></div>`
+      + th + shown.map(row).join('') + moreBlock(hidden, 'd-more', hidden.map(row).join('')) + `</section>`;
+  },
+  e(cup) {
+    const rank = (x) => {
+      const top = [1, 2, 3].find((r) => x.result.includes(r));
+      if (top) return `<div class="e-rank r${top}">${top}<small>総合</small></div>`;
+      const days = x.result.filter((r) => r >= 4 && r <= 7);
+      if (days.length) return `<div class="e-rank rd">D<small>デイリー</small></div>`;
+      if (x.result.includes(8)) return `<div class="e-rank rp">1P<small>総合</small></div>`;
+      if (x.result.includes(9)) return `<div class="e-rank rp">表彰<small>全体D</small></div>`;
+      return `<div class="e-rank rn">—</div>`;
+    };
+    const deck = (x) => `<div class="e-deck">${rank(x)}<div class="e-body"><div class="e-meta"><span class="name">${who(x)}</span>${tagsOf(x, true)}<span class="lv">${level(x)}</span></div>`
+      + `<div class="e-cards">${cards(x)}</div></div></div>`;
+    const grid = (l) => `<div class="e-grid">${l.map(deck).join('')}</div>`;
+    const [shown, hidden] = split(cup);
+    const top = shown.filter((x) => x.result.some((r) => r <= 3) || !x.userName);
+    const daily = shown.filter((x) => !top.includes(x));
+    let html = `<div class="e-cup"><img src="${LOGOS[cup.img]}"><span class="t"><b>${esc(cup.name)}</b><small>${cupTitle(cup)}</small></span></div>`;
+    if (top.length) html += `<div class="e-sec">総合上位</div>` + grid(top);
+    if (daily.length) html += `<div class="e-sec">デイリー上位</div>` + grid(daily);
+    if (hidden.length) html += moreBlock(hidden, 'more-btn', `<div class="e-sec">総合1P・全体表彰台</div>` + grid(hidden));
+    return html;
+  },
+  f(cup, i) {
+    const cls = (x) => {
+      const top = [1, 2, 3].find((r) => x.result.includes(r));
+      if (top) return 'r' + top;
+      if (x.result.some((r) => r >= 4 && r <= 7)) return 'rd';
+      if (x.result.some((r) => r >= 8)) return 'rp';
+      return '';
+    };
+    const short = (x) => {
+      const out = [];
+      const top = [1, 2, 3].find((r) => x.result.includes(r));
+      if (top) out.push(top + '位');
+      const days = x.result.filter((r) => r >= 4 && r <= 7).map((r) => r - 3);
+      if (days.length) out.push('D' + (days.length > 1 && days[days.length - 1] - days[0] === days.length - 1 ? days[0] + '-' + days[days.length - 1] : days.join(',')));
+      if (x.result.includes(8)) out.push('1P');
+      if (x.result.includes(9)) out.push('表彰台');
+      return out.join(' ');
+    };
+    const deck = (x) => `<div class="f-deck ${cls(x)}"><div class="f-cards">${cards(x)}</div>`
+      + `<div class="f-meta"><span class="name">${who(x)}</span><span class="short">${short(x)}</span></div></div>`;
+    const grid = (l) => `<div class="f-grid">${l.map(deck).join('')}</div>`;
+    const [shown, hidden] = split(cup);
+    const legend = i ? '' : `<div class="f-legend"><span><i style="background:#ffd84d"></i>総合1位</span><span><i style="background:#dfe5ec"></i>2位</span><span><i style="background:#f0a46c"></i>3位</span><span><i style="background:#4d7fd1"></i>デイリー（D）</span><span><i style="background:#d2b886"></i>1P・表彰台</span></div>`;
+    return legend + `<div class="f-cup"><img src="${LOGOS[cup.img]}"><b>${esc(cup.name)}</b><small>${cupTitle(cup)}</small></div>`
+      + grid(shown) + moreBlock(hidden, 'more-btn', `<div style="margin-top:.3rem">${grid(hidden)}</div>`);
   },
 };
 
