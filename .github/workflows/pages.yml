@@ -32,7 +32,9 @@ jobs:
       - name: Prepare static files
         run: |
           mkdir -p _site
-          cp -R 404.html component css data favicon.ico img index.html js pages _site/
+          cp -R 404.html component css data favicon.ico img index.html js pages manifest.webmanifest sw.js _site/
+          # デプロイごとに sw.js の中身を変え、ブラウザに「新しい版」と気づかせる（古いキャッシュも消える）
+          sed -i "s/__BUILD_ID__/${GITHUB_SHA::12}/" _site/sw.js
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

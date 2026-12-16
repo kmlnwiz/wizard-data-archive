@@ -5,10 +5,14 @@
  * - CSS / JS / 画像 / フォント … キャッシュを即返しつつ、裏で最新に差し替える（stale-while-revalidate）
  * - 外部のカード画像などは触らない（ブラウザの通常の動作に任せる）
  *
- * 内容を大きく変えたら VERSION を上げると、古いキャッシュが削除される。
+ * デプロイのたびに BUILD_ID がコミット ID に置き換わる（.github/workflows/pages.yml）。
+ * sw.js の中身が変わるのでブラウザが新しい版としてインストールし、古いキャッシュは activate で削除される。
+ * 開いている画面は js/pwa.js が読み込み直す。
+ * キャッシュの方針を変えたら VERSION も上げる。
  */
-const VERSION = 'v6';
-const CACHE = `wizard-data-${VERSION}`;
+const VERSION = 'v7';
+const BUILD_ID = '__BUILD_ID__';
+const CACHE = `wizard-data-${VERSION}-${BUILD_ID}`;
 
 // インストール時に最低限オフラインで開けるようにしておくファイル
 const PRECACHE = [
@@ -28,7 +32,8 @@ const PRECACHE = [
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE)
-            .then((cache) => cache.addAll(PRECACHE))
+            // ブラウザの HTTP キャッシュ（GitHub Pages は 10 分）を通さず、最新を取りに行く
+            .then((cache) => cache.addAll(PRECACHE.map((url) => new Request(url, { cache: 'reload' }))))
             .then(() => self.skipWaiting())
     );
 });
@@ -41,6 +46,10 @@ self.addEventListener('activate', (event) => {
     );
 });
 
+// ページ遷移以外は HTTP キャッシュを使わずサーバーに確認する（変わっていなければ 304 で軽い）。
+// ページ遷移のリクエストは作り直せないので、そのまま送る。
+const fetchFresh = (request) => (request.mode === 'navigate' ? fetch(request) : fetch(request, { cache: 'no-cache' }));
+
 const putCache = async (request, response) => {
     if (response && response.ok) {
         const cache = await caches.open(CACHE);
@@ -52,7 +61,7 @@ const putCache = async (request, response) => {
 // ネットワーク優先（失敗したらキャッシュ）
 const networkFirst = async (request) => {
     try {
-        return await putCache(request, await fetch(request));
+        return await putCache(request, await fetchFresh(request));
     } catch (e) {
         const cached = await caches.match(request, { ignoreSearch: request.mode === 'navigate' });
         if (cached) return cached;
@@ -64,7 +73,7 @@ const networkFirst = async (request) => {
 // キャッシュ優先＋裏で更新
 const staleWhileRevalidate = async (request, event) => {
     const cached = await caches.match(request);
-    const update = fetch(request).then((res) => putCache(request, res)).catch(() => cached);
+    const update = fetchFresh(request).then((res) => putCache(request, res)).catch(() => cached);
     if (cached) {
         event.waitUntil(update);
         return cached;
