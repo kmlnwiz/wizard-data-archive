@@ -1,90 +1,51 @@
-//フィルター
+/**
+ * デッキ一覧ページ：精霊名・掲載者名で絞り込み
+ *
+ * - 入力するとすぐ（少し待ってから）検索する
+ * - Enter キーでページが再読み込みされてしまう不具合を修正
+ * - 掲載者名はスペース区切りで複数語を指定でき、すべてを含むものに絞り込む
+ */
 $(function () {
-    //デッキデータ
-    //未定義aliasにuserNameを代入
-    if (deck_data != undefined) {
-        deck_data.forEach((element) => {
-            element.data.forEach((define) => {
-                const check1 = 'alias' in define; {
-                    if (check1) {} else {
-                        define.alias = define.userName;
-                    };
-                };
-                const check2 = 'collapse' in define; {
-                    if (check2) {
-                        delete define.collapse;
-                    } else {};
-                };
-            });
-        });
+    if (typeof deck_data === 'undefined') return;
 
-        for (const i in deck_data) {
-            const cup = cup_data.find(function (value) {
-                return value.eventId === deck_data[i].eventId;
-            });
-            deck_data[i].eventYear = cup ? cup.data.eventYear : undefined;
+    // 前処理（alias の補完、「もっと見る」に畳まない）
+    deck_data.forEach((cup) => {
+        cup.data.forEach((deck) => {
+            if (!('alias' in deck)) deck.alias = deck.userName;
+            delete deck.collapse;
+        });
+    });
+
+    const terms = (text) => text.split(/\s+/).filter((t) => t !== '');
+
+    const search = () => {
+        const chara = $('#chara_name').val().trim();
+        const users = terms($('#user_name').val());
+
+        const matchDeck = (deck) => {
+            if (chara && !deck.cardName.some((name) => name.includes(chara))) return false;
+            if (users.length && !users.every((u) => (deck.alias || '').includes(u) || (deck.userName || '').includes(u))) return false;
+            return true;
         };
 
-        /* 状況に応じて変更 */
-        deck_result = deck_data.filter(function (value) {
-            return value;
-        });
-        //console.log("デッキ", deck_result);
+        // 元データは書き換えず、条件に合うデッキだけを持つ魔道杯の一覧を作る
+        deck_result = (chara || users.length)
+            ? deck_data
+                .map((cup) => ({ ...cup, data: cup.data.filter(matchDeck) }))
+                .filter((cup) => cup.data.length)
+            : deck_data;
+        deck_output(deck_result);
     };
 
-    deck_output(deck_result);
+    search();
+
+    $('form[name="form"]').on('submit', (e) => {
+        e.preventDefault();
+        search();
+    });
+    $('.search').on('click', (e) => {
+        e.preventDefault();
+        search();
+    });
+    $('#chara_name, #user_name').on('input', _.debounce(search, 300));
 });
-
-$('.search').on('click', deckList_search);
-
-$('#dropdown-chara li').on('click', function () {
-    let charaOR = $(this).text();
-    $('#chara_name').val($('#chara_name').val() + charaOR);
-});
-
-function deckList_search() {
-
-    var chara_name = $('#chara_name').val();
-    var user_name = $('#user_name').val();
-    deck_filter = _.cloneDeep(deck_data);
-
-    if (chara_name) {
-        //chara_name = chara_name.split('[OR]');
-        //chara_name = chara_name.filter(blank => blank !== "");
-        //console.log(chara_name);
-
-        deck_filter.forEach(value => {
-            value.data = value.data.filter(x => {
-                //console.log(x.cardName.length)
-                return x.cardName.some(x => x.indexOf(chara_name) !== -1);
-            });
-        });
-
-        deck_filter = deck_filter.filter(value => {
-            return value.data.length;
-        });
-
-    };
-
-    if (user_name) {
-        user_name = user_name.split(/\s/);
-        user_name = user_name.filter(blank => blank !== "");
-        //console.log(user_name);
-
-        deck_filter.forEach(value => {
-            value.data = value.data.filter(x => {
-                return x.alias.indexOf(user_name) !== -1 || x.userName.indexOf(user_name) !== -1;
-            });
-        });
-
-        deck_filter = deck_filter.filter(value => {
-            return value.data.length;
-        });
-
-    };
-
-    deck_result = deck_filter;
-    //console.log(deck_result);
-    deck_output(deck_result);
-
-};

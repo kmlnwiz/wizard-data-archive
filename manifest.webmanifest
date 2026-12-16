@@ -1,0 +1,19 @@
+{
+  "name": "魔道杯データ",
+  "short_name": "魔道杯データ",
+  "description": "魔道杯のボード・デイリー・デッキなどの成績データ",
+  "lang": "ja",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#120202",
+  "theme_color": "#3a0d0d",
+  "icons": [
+    {
+      "src": "https://i-cf.quiz.colopl.jp/img/card/small/card_05302_0.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
