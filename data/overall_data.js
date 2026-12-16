@@ -1948,6 +1948,7 @@ overall_data = [{
     }, {
         rank: 28,
         userName: "カムラナ",
+        alias: "志 季",
         point: 13419500
     }, {
         rank: 29,
@@ -3443,6 +3444,7 @@ overall_data = [{
     }, {
         rank: 44,
         userName: "カムラナ",
+        alias: "志 季",
         point: 10180003
     }, {
         rank: 45,
@@ -4279,6 +4281,7 @@ overall_data = [{
     }, {
         rank: 43,
         userName: 'カムラナ',
+        alias: "志 季",
         point: 11000700,
     }, {
         rank: 44,
@@ -4491,7 +4494,7 @@ overall_data = [{
     }, {
         rank: 42,
         userName: "ポイント調整雑魚",
-        alias: "カムラナ",
+        alias: "志 季",
         point: 8888888,
     }, {
         rank: 43,
@@ -5005,6 +5008,7 @@ overall_data = [{
     }, {
         rank: 13,
         userName: "カムラナ",
+        alias: "志 季",
         point: 10996326
     }, {
         rank: 14,
@@ -6718,7 +6722,7 @@ overall_data = [{
     }, {
         rank: 17,
         userName: "こたち",
-        alias: "カムラナ",
+        alias: "志 季",
         point: 10549036
     }, {
         rank: 18,
@@ -7058,7 +7062,7 @@ overall_data = [{
     }, {
         rank: 48,
         userName: "こたち",
-        alias: "カムラナ",
+        alias: "志 季",
         point: 9999999
     }, {
         rank: 49,
