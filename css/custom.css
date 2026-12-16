@@ -1268,6 +1268,14 @@ html {
     --bdr-radius-inner: calc(var(--bdr-radius) - 1px);
 }
 
+/* 共通の「table { border-radius: 0.25rem !important; border-color: ... !important; }」（ファイル冒頭）に
+   上書きされると、外枠が 4px・薄いグレーになり、内側のセルの角丸（5px）の方が大きくなって角がズレる。
+   table.bdr-table の方が詳細度が高いので、同じ !important でもこちらが勝つ */
+table.bdr-table {
+    border-radius: var(--bdr-radius) !important;
+    border-color: #d2b886 !important;
+}
+
 .bdr-table thead th:first-child { border-top-left-radius: var(--bdr-radius-inner); }
 .bdr-table thead th:last-child { border-top-right-radius: var(--bdr-radius-inner); }
 .bdr-table tbody tr:last-child td:first-child { border-bottom-left-radius: var(--bdr-radius-inner); }
@@ -1541,78 +1549,71 @@ html {
     opacity: 0.6;
 }
 
-/* 本体：カードを並べる（スマホ1列・タブレット2列・PC3列） */
+/* 本体：枠で囲まず、2つの欄（ボーダー・その他）を並べる。
+   区切りは欄の間の縦線1本（スマホでは横線1本）だけにして、線を減らす */
 .cd-body {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 0.5rem;
-    padding: 0.5rem;
+    padding: 0;
     border-top: 2px solid #d2b886;
     color: white;
     font-variant-numeric: tabular-nums;
 }
 
 @media (min-width: 768px) {
-    .cd-body { grid-template-columns: repeat(2, 1fr); }
+    .cd-body { grid-template-columns: 1fr 1fr; }
 }
 
-@media (min-width: 992px) {
-    .cd-body { grid-template-columns: repeat(3, 1fr); }
+.cd-sec {
+    padding: 0.4rem 0.75rem 0.5rem;
+    min-width: 0;
 }
 
-/* 外枠（0.375rem）の内側に入るので、外枠より小さい半径にする（内側の方が大きいと角がズレて見える） */
-.cd-card {
-    border: 1px solid rgba(210, 184, 134, 0.5);
-    border-radius: 0.25rem;
-    background-color: rgba(0, 0, 0, 0.25);
-    overflow: hidden;
+.cd-sec + .cd-sec {
+    border-top: 1px solid rgba(210, 184, 134, 0.35);
 }
 
-.cd-card-title {
+@media (min-width: 768px) {
+    .cd-sec + .cd-sec {
+        border-top: none;
+        border-left: 1px solid rgba(210, 184, 134, 0.35);
+    }
+}
+
+/* 欄の見出し：背景や枠は付けず、小さな金色の文字だけ */
+.cd-sec-title {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
-    margin: 0;
-    padding: 0.4rem 0.6rem;
-    background-color: #2a0707;
-    border-bottom: 1px solid rgba(210, 184, 134, 0.5);
-    font-size: 0.9rem;
-    font-weight: bold;
-}
-
-.cd-card-title > .bi {
-    color: #d2b886;
-}
-
-.cd-card-link {
-    margin-left: auto;
+    margin: 0 0 0.15rem;
     font-size: 0.75rem;
+    font-weight: bold;
+    color: #d2b886;
+    letter-spacing: 0.05em;
+}
+
+.cd-sec-link {
+    margin-left: auto;
     font-weight: normal;
     color: #d2b886;
     text-decoration: none;
 }
 
-.cd-card-link:hover {
+.cd-sec-link:hover {
     color: #ffd84d;
     text-decoration: underline;
 }
 
-/* 項目名と値の一覧 */
+/* 項目名と値の一覧：行の区切り線は付けず、余白だけで分ける */
 .cd-list {
     margin: 0;
 }
 
 .cd-row {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
     gap: 0.5rem;
-    padding: 0.4rem 0.6rem;
-    border-bottom: 1px solid rgba(210, 184, 134, 0.2);
-}
-
-.cd-row:last-child {
-    border-bottom: none;
+    padding: 0.2rem 0;
 }
 
 .cd-row dt {
@@ -1630,18 +1631,18 @@ html {
 .cd-row dd {
     margin: 0;
     text-align: right;
-    line-height: 1.25;
+    line-height: 1.2;
+    min-width: 0;
 }
 
 .cd-val {
     display: block;
     font-weight: bold;
-    white-space: nowrap;
 }
 
 .cd-sub {
     display: block;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     color: #d2b886;
     white-space: nowrap;
 }
@@ -1655,30 +1656,6 @@ html {
 
 .cd-empty {
     opacity: 0.45;
-    font-weight: normal;
-}
-
-/* クイズ形式：タグ風に並べる */
-.cd-quiz {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    padding: 0.6rem;
-}
-
-.cd-quiz-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.25rem 0.75rem;
-    border: 1px solid #d2b886;
-    border-radius: 999px;
-    background-color: rgba(16, 35, 78, 0.9);
-    font-weight: bold;
-}
-
-.cd-quiz-item small {
-    color: #d2b886;
     font-weight: normal;
 }
 

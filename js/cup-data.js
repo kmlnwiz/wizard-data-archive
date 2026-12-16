@@ -122,7 +122,8 @@ function pagination() {
 /**
  * 「詳細」アコーディオン（クイズ形式・ボーダー・その他）
  *
- * 3つのカードを並べる（スマホは縦1列、タブレット2列、PC3列）。
+ * 「ボーダー」「その他」の2つの欄を、枠で囲まずに並べる（スマホは縦、タブレット以上は横2列）。
+ * クイズ形式は見出しの横に出しているので、本体では「その他」の1行にまとめる。
  * 値が無い項目は「—」。ページ送りで描き直しても、開いていたら開いたままにする。
  */
 function info() {
@@ -139,8 +140,8 @@ function info() {
         return `<div class="cd-row"><dt>${label}</dt>`
             + `<dd><span class="cd-val">${value}</span>${sub ? `<span class="cd-sub">${sub}</span>` : ''}</dd></div>`;
     };
-    const card = function (icon, title, body, extra) {
-        return `<section class="cd-card"><h3 class="cd-card-title"><i class="bi ${icon}"></i>${title}${extra || ''}</h3>${body}</section>`;
+    const section = function (title, body, extra) {
+        return `<section class="cd-sec"><h3 class="cd-sec-title">${title}${extra || ''}</h3>${body}</section>`;
     };
 
     let html = '';
@@ -156,13 +157,6 @@ function info() {
         // 見出しにも主な情報を出しておく（閉じたままでもクイズ形式がわかる）
         const summary = quizzes.length ? `<span class="cd-summary">${quizzes.map(escapeHtml).join('・')}</span>` : '';
 
-        // --- クイズ形式 ---
-        const quizBody = quizzes.length
-            ? `<div class="cd-quiz">${quizzes.map(function (q, i) {
-                return `<span class="cd-quiz-item">${quizzes.length > 1 ? `<small>${i + 1}</small>` : ''}${escapeHtml(q)}</span>`;
-            }).join('')}</div>`
-            : `<div class="cd-quiz">${EMPTY}</div>`;
-
         // --- ボーダー（data.border は [10位, 50位, 100位]）。補足に所要時間と対1位比率 ---
         const borderRow = function (label, value) {
             const subs = [];
@@ -175,7 +169,7 @@ function info() {
             + borderRow('総合ボード<small>50位</small>', d.border[1])
             + borderRow('プラチナム<small>100位</small>', d.border[2])
             + `</dl>`;
-        const borderLink = `<a class="cd-card-link" href="border-data.html">一覧<i class="bi bi-chevron-right"></i></a>`;
+        const borderLink = `<a class="cd-sec-link" href="border-data.html">一覧<i class="bi bi-chevron-right"></i></a>`;
 
         // --- その他 ---
         let lap = EMPTY;
@@ -190,6 +184,7 @@ function info() {
             lapSub = `1時間あたり ${perHour}周`;
         }
         const otherBody = `<dl class="cd-list">`
+            + row('クイズ形式', quizzes.length ? quizzes.map(escapeHtml).join('・') : EMPTY)
             + row('開催時間', hours > 0 ? `${hours}<span class="cd-unit">時間</span>` : EMPTY,
                 Array.isArray(d.dayLength) && d.dayLength.length > 1 ? d.dayLength.map(function (h) { return h + 'h'; }).join(' / ') : '')
             + row('獲得ポイント', pt(d.getPoint), num(d.getPoint) ? '1周あたり' : '')
@@ -205,9 +200,8 @@ function info() {
             + `</h2>`
             + `<div id="cup-detail-panel" class="accordion-collapse collapse${wasOpen ? ' show' : ''}" aria-labelledby="cup-detail-heading">`
             + `<div class="accordion-body cd-body">`
-            + card('bi-patch-question', 'クイズ形式', quizBody)
-            + card('bi-trophy', 'ボーダー', borderBody, borderLink)
-            + card('bi-speedometer2', 'その他', otherBody)
+            + section('ボーダー', borderBody, borderLink)
+            + section('その他', otherBody)
             + `</div></div></div></div>`;
     } else {
         // 第23回以前は詳細データなし：開けない見出しだけ出す
