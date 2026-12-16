@@ -1235,7 +1235,7 @@ html {
     background-color: rgba(30, 0, 0, 0.92);
     color: white;
     border: 1px solid #d2b886;
-    border-radius: 0.5rem;
+    border-radius: var(--bdr-radius);
     font-variant-numeric: tabular-nums;
 }
 
@@ -1260,8 +1260,18 @@ html {
     white-space: nowrap;
 }
 
-.bdr-table thead th:first-child { border-top-left-radius: 0.5rem; }
-.bdr-table thead th:last-child { border-top-right-radius: 0.5rem; }
+/* 四隅のセルにも角丸を付ける。
+   セルの背景（見出し・並べ替え中の列・ホバー）は四角いので、付けないと表の角丸からはみ出す。
+   表の枠線（1px）の内側に収まるよう、半径は表より 1px 小さくする */
+.bdr-table {
+    --bdr-radius: 0.5rem;
+    --bdr-radius-inner: calc(var(--bdr-radius) - 1px);
+}
+
+.bdr-table thead th:first-child { border-top-left-radius: var(--bdr-radius-inner); }
+.bdr-table thead th:last-child { border-top-right-radius: var(--bdr-radius-inner); }
+.bdr-table tbody tr:last-child td:first-child { border-bottom-left-radius: var(--bdr-radius-inner); }
+.bdr-table tbody tr:last-child td:last-child { border-bottom-right-radius: var(--bdr-radius-inner); }
 
 .bdr-table thead th.bdr-active {
     background-color: #10234e;
@@ -1323,13 +1333,14 @@ html {
     text-align: right;
 }
 
-/* 行 */
-.bdr-table tbody tr {
+/* 行：背景は tr ではなく td に塗る（tr の背景はセルの角丸で切り取られず、角からはみ出すため） */
+.bdr-table tbody td {
     transition: background-color 0.15s;
 }
 
 @media (hover: hover) {
-    .bdr-table tbody tr:hover {
+    .bdr-table tbody tr:hover > td,
+    .bdr-table tbody tr:hover > td.bdr-active {
         background-color: rgba(16, 35, 78, 0.9);
     }
 }
