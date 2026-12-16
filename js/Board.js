@@ -53,15 +53,6 @@ const overall_detail_html = (modal) => {
     html += `<dt class="col-5 col-lg-3 text-truncate">総合ボード1P回数</dt>`;
     html += `<dd class="col-7 col-lg-9 my-1"><span class="h5">${modal.BoardCount1P}</span> 回<small class="">（${toPercent(modal.BoardCount1P / modal.BoardCount['total'], true)}）</small></dd>`;
 
-    //継続中の総合ボード回数
-    html += `<dt class="col-5 col-lg-3 text-truncate">継続中のボード連続回数</dt>`;
-    html += `<dd class="col-7 col-lg-9 my-1"><span class="h5">${modal.ContBoardCount}</span> 回<small class="">（最大${modal.bestContBoardCount.count}回）</small></dd>`;
-
-    //継続中の総合ボード1P回数
-    if (modal.rank <= 10) {
-        html += `<dt class="col-5 col-lg-3 text-truncate">継続中のボード1P連続回数</dt>`;
-        html += `<dd class="col-7 col-lg-9 my-1"><span class="h5">${modal.ContBoardCount1P}</span> 回<small class="">（最大${modal.bestContBoardCount1P.count}回）</small></dd>`;
-    };
     html += `<hr class="m-1">`;
 
     //初総合ボード

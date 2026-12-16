@@ -235,18 +235,6 @@ function info() {
         output_html += `<td class="text-center fw-bold" scope="row" style="width:50%;">${od_user[0].BoardCount1P}回</td>`;
         output_html += `</tr>`;
 
-
-        if (od_user[0].eventId == cup_data[0].eventId) {
-            output_html += `<tr class="align-middle">`;
-            output_html += `<td class="fw-bold" scope="row" style="width:50%;">継続中のボード連続回数</td>`;
-            output_html += `<td class="text-center fw-bold" scope="row" style="width:50%;">${od_user[0].ContBoardCount}回</td>`;
-            output_html += `</tr>`;
-            output_html += `<tr class="align-middle">`;
-            output_html += `<td class="fw-bold" scope="row" style="width:50%;">継続中のボード1P連続回数</td>`;
-            output_html += `<td class="text-center fw-bold" scope="row" style="width:50%;">${od_user[0].ContBoardCount1P}回</td>`;
-            output_html += `</tr>`;
-        };
-
         output_html += `<tr class="align-middle">`;
         output_html += `<td class="fw-bold" scope="row" style="width:50%;">総合ボード最大連続回数</td>`;
         output_html += `<td class="text-center fw-bold" scope="row" style="width:50%;">${od_user[0].bestContBoardCount.count}回</td>`;

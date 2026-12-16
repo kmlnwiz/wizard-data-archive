@@ -205,22 +205,9 @@ function overall_data_arrange(data) {
             element.BoardCount1P = element.BoardCount['1']
             //console.log(BoardCount1P);
 
-
-            //継続中のボード連続回数
-            let ContBoardCount = 0;
-            for (const i in pastResult) {
-                if (pastResult[i].eventId === element.eventId - i) {
-                    ContBoardCount++;
-                } else {
-                    break;
-                };
-            };
-            //console.log(ContBoardCount);
-            element.ContBoardCount = ContBoardCount;
-
             //最大連続回数
             let bestContBoardCount = {
-                count: element.ContBoardCount
+                count: 0
             };
             var save = 0;
             var save_eventId = element.eventId;
@@ -256,23 +243,9 @@ function overall_data_arrange(data) {
             element.bestContBoardCount = bestContBoardCount;
             //console.log(element.userName, element.bestContBoardCount;;
 
-
-            //継続中のボード1P連続回数
-            let ContBoardCount1P = 0;
-            for (const i in pastResult) {
-                if (pastResult[i].eventId === element.eventId - i && pastResult[i].rank <= 10) {
-                    ContBoardCount1P++;
-                } else {
-                    break;
-                };
-            };
-            //console.log(ContBoardCount1P);
-            element.ContBoardCount1P = ContBoardCount1P;
-
-
             //最大1P連続回数
             let bestContBoardCount1P = {
-                count: element.ContBoardCount1P
+                count: 0
             };
             var save = 0;
             var save_eventId = element.eventId;
@@ -309,18 +282,6 @@ function overall_data_arrange(data) {
             };
             element.bestContBoardCount1P = bestContBoardCount1P;
             //console.log(element.userName, element.bestContBoardCount1P);
-
-            //連覇数
-            let ContBoardCountChamp = 0;
-            for (const i in pastResult) {
-                if (pastResult[i].eventId === element.eventId - i && pastResult[i].rank === 1) {
-                    ContBoardCountChamp++;
-                } else {
-                    break;
-                };
-            };
-            //console.log(ContBoardCountChamp);
-            element.ContBoardCountChamp = ContBoardCountChamp;
 
             //累計総合ポイント
             const sumPoint = _(pastResult).map(x => {
