@@ -1501,3 +1501,179 @@ html {
         object-fit: contain;
     }
 }
+
+/* ================= 魔道杯詳細の「詳細」アコーディオン（cup-data.html） ================= */
+
+.cd-accordion .accordion-item {
+    overflow: hidden;
+}
+
+.cd-accordion .accordion-button {
+    font-weight: bold;
+    box-shadow: none;
+}
+
+/* 見出し右側の要約（クイズ形式など）。長いときは省略記号で切る */
+.cd-summary {
+    margin-left: 0.75rem;
+    margin-right: 0.5rem;
+    padding: 0.05rem 0.6rem;
+    border: 1px solid rgba(210, 184, 134, 0.6);
+    border-radius: 999px;
+    font-size: 0.75em;
+    font-weight: normal;
+    color: #d2b886;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+.cd-disabled {
+    opacity: 0.6;
+}
+
+/* 本体：カードを並べる（スマホ1列・タブレット2列・PC3列） */
+.cd-body {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border-top: 1px solid #d2b886;
+    color: white;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 768px) {
+    .cd-body { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 992px) {
+    .cd-body { grid-template-columns: repeat(3, 1fr); }
+}
+
+.cd-card {
+    border: 1px solid rgba(210, 184, 134, 0.5);
+    border-radius: 0.5rem;
+    background-color: rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+}
+
+.cd-card-title {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0.4rem 0.6rem;
+    background-color: #2a0707;
+    border-bottom: 1px solid rgba(210, 184, 134, 0.5);
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.cd-card-title > .bi {
+    color: #d2b886;
+}
+
+.cd-card-link {
+    margin-left: auto;
+    font-size: 0.75rem;
+    font-weight: normal;
+    color: #d2b886;
+    text-decoration: none;
+}
+
+.cd-card-link:hover {
+    color: #ffd84d;
+    text-decoration: underline;
+}
+
+/* 項目名と値の一覧 */
+.cd-list {
+    margin: 0;
+}
+
+.cd-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.4rem 0.6rem;
+    border-bottom: 1px solid rgba(210, 184, 134, 0.2);
+}
+
+.cd-row:last-child {
+    border-bottom: none;
+}
+
+.cd-row dt {
+    font-size: 0.85rem;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.cd-row dt small {
+    margin-left: 0.35em;
+    font-weight: normal;
+    color: #d2b886;
+}
+
+.cd-row dd {
+    margin: 0;
+    text-align: right;
+    line-height: 1.25;
+}
+
+.cd-val {
+    display: block;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.cd-sub {
+    display: block;
+    font-size: 0.72rem;
+    color: #d2b886;
+    white-space: nowrap;
+}
+
+.cd-unit {
+    margin-left: 0.2em;
+    font-size: 0.75em;
+    font-weight: normal;
+    opacity: 0.8;
+}
+
+.cd-empty {
+    opacity: 0.45;
+    font-weight: normal;
+}
+
+/* クイズ形式：タグ風に並べる */
+.cd-quiz {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.6rem;
+}
+
+.cd-quiz-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid #d2b886;
+    border-radius: 999px;
+    background-color: rgba(16, 35, 78, 0.9);
+    font-weight: bold;
+}
+
+.cd-quiz-item small {
+    color: #d2b886;
+    font-weight: normal;
+}
+
+/* 開けない見出しには開閉の矢印を出さない */
+.cd-disabled::after {
+    display: none;
+}
