@@ -29,6 +29,9 @@ $(function () {
     }
     user_param_html = _.escape(user_param);
 
+    // この端末で連結した名前の成績を、集計より前にこの名前へまとめる（js/user-link.js）
+    linked_names = UserLink.setup(user_param);
+
     overall_page = 1;
     daily_page = 1;
     load_first = true;
@@ -38,6 +41,7 @@ $(function () {
     // （以前はここで全データを丸ごと複製していたが、使っていないので削除）
     daily_data_arrange_ready();
     data_filter();
+    UserLink.renderPanel('.Link_Area', user_param);
 });
 
 $(function () {
@@ -185,7 +189,11 @@ function info() {
     output_html += `<div class="bg-gradient rounded me-1" style="height:64px; width:0.5em; background-color:${dd_color};"></div>`;*/
 
     output_html += `<img class="p-0 m-0 me-3 rounded" src="https://i-cf.quiz.colopl.jp/img/card/small/${user_img}_0.png" style="height: 64px; width: 64px;" onselectstart="return false;" onmousedown="return false;" loading="lazy"/>`;
-    output_html += `<span class="fw-bold">${user_param_html} 成績</span>`;
+    output_html += `<span><span class="fw-bold">${user_param_html} 成績</span>`;
+    if (linked_names.length) {
+        output_html += `<br><small class="text-white-50"><i class="bi bi-link-45deg"></i>${linked_names.map(_.escape).join('、')} を含む</small>`;
+    };
+    output_html += `</span>`;
     output_html += `</button>`;
     output_html += `</h2>`;
 
